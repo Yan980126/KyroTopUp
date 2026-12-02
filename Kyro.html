@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kyro TopUp - Top Up Game Cepat & Terpercaya</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex flex-col items-center justify-center">
+        <div class="bg-slate-900 p-6 rounded-3xl shadow-2xl flex flex-col items-center gap-3 border border-slate-800">
+            <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+            <p id="loadingText" class="text-xs font-semibold text-slate-300">Menghubungkan ke Server Store...</p>
+        </div>
+    </div>
+
+    <!-- ==================== NAVBAR ATAS ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-lg border-b border-slate-800/80">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('store')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-cyan-400 text-white flex items-center justify-center shadow-lg shadow-brand-500/25">
+                    <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Proses Otomatis via Bot
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="switchView('track')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-all">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <span>Cek Pesanan</span>
+                </button>
+                <button type="button" onclick="openAdminGate()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all" title="Panel Admin">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-5 pb-20">
+
+        <!-- ========== VIEW 1: HALAMAN STORE (PEMBELI) ========== -->
+        <section id="view-store" class="space-y-6 animate-fade-in">
+            
+            <!-- Banner Promo -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20">
+                <div class="relative z-10 max-w-md">
+                    <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-2">Fast Response 24/7</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Top Up Mata Uang Game Murah & Kilat!</h2>
+                    <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game, masukkan ID akun, bayar, dan pesanan langsung diteruskan ke Telegram Admin untuk diproses dalam hitungan detik.</p>
+                </div>
+                <i data-lucide="sparkles" class="w-28 h-28 text-white/10 absolute -right-4 -bottom-4"></i>
+            </div>
+
+            <!-- LANGKAH 1: PILIH GAME -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">1</span>
+                    <h3 class="font-bold text-sm text-white">Pilih Game Favorit</h3>
+                </div>
+                <div id="gameSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+
+            <!-- LANGKAH 2: MASUKKAN DATA AKUN GAME -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">2</span>
+                    <h3 class="font-bold text-sm text-white">Masukkan Data Akun Game</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">User ID / Player ID <span class="text-rose-400">*</span></label>
+                        <input type="text" id="orderUserId" placeholder="Contoh: 123456789" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div id="serverInputWrapper">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Zone / Server ID (Jika ada)</label>
+                        <input type="text" id="orderZoneId" placeholder="Contoh: 2045 / Asia" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nickname / Catatan Pembeli (Opsional)</label>
+                    <input type="text" id="orderNickname" placeholder="Contoh: ProPlayer99" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+            </div>
+
+            <!-- LANGKAH 3: PILIH NOMINAL TOP UP -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">3</span>
+                        <h3 class="font-bold text-sm text-white">Pilih Nominal Top Up</h3>
+                    </div>
+                    <span id="selectedGameBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">-</span>
+                </div>
+                <div id="packagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+
+            <!-- LANGKAH 4: METODE PEMBAYARAN & KONFIRMASI -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">4</span>
+                    <h3 class="font-bold text-sm text-white">Metode Pembayaran</h3>
+                </div>
+
+                <div id="paymentMethodsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <!-- Diisi via JS -->
+                </div>
+
+                <!-- Box Instruksi Pembayaran -->
+                <div id="paymentInstructionBox" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Tujuan Pembayaran:</span>
+                        <span id="payMethodLabel" class="text-xs font-extrabold text-brand-400">QRIS / E-Wallet</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                        <code id="payAccountNumber" class="text-sm font-extrabold text-white tracking-wide">0812-3456-7890 (a.n Admin)</code>
+                        <button type="button" onclick="copyPaymentNumber()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Salin</button>
+                    </div>
+                    <div id="qrisImageContainer" class="hidden pt-2 text-center">
+                        <img id="qrisImagePreview" src="" alt="QRIS Pembayaran" class="w-48 h-48 mx-auto rounded-2xl border border-slate-700 object-contain bg-white p-2">
+                        <p class="text-[11px] text-slate-400 mt-1.5">Scan QRIS di atas sesuai total tagihan</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nama Pengirim / Atas Nama Rekening <span class="text-rose-400">*</span></label>
+                    <input type="text" id="orderSenderName" placeholder="Contoh: Budi Santoso (untuk cek mutasi)" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <!-- Ringkasan & Tombol Checkout -->
+                <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Total Pembayaran</span>
+                        <span id="checkoutTotalPrice" class="text-2xl font-extrabold text-emerald-400">Rp 0</span>
+                    </div>
+                    <button type="button" id="submitOrderBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 active:scale-95 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Saya Sudah Bayar & Kirim Order</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 2: STATUS PESANAN LIVE (PELANGGAN) ========== -->
+        <section id="view-track" class="hidden space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Lacak Status Pesanan</h2>
+                    <p class="text-xs text-slate-400">Status diperbarui otomatis saat Admin klik Konfirmasi di Telegram</p>
+                </div>
+                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-brand-400">
+                    + Order Baru
+                </button>
+            </div>
+
+            <!-- Input Cari Invoice -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex gap-2">
+                <input type="text" id="trackInvoiceInput" placeholder="Masukkan Kode Invoice (contoh: INV-12345)" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <button type="button" onclick="searchInvoice()" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Lacak</button>
+            </div>
+
+            <!-- Kartu Detail Status Live -->
+            <div id="liveOrderStatusCard" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <!-- Diisi dinamis via onSnapshot -->
+            </div>
+
+            <!-- Riwayat Order Terakhir di Perangkat Ini -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pesanan Terakhir di HP Ini</h3>
+                <div id="localRecentOrdersList" class="divide-y divide-slate-800"></div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 3: DASHBOARD ADMIN PENJUAL ========== -->
+        <section id="view-admin" class="hidden space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                        Dashboard Admin Store
+                    </h2>
+                    <p class="text-xs text-slate-400">Kelola order masuk, paket harga, & koneksi Bot Telegram</p>
+                </div>
+                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+                    Lihat Toko
+                </button>
+            </div>
+
+            <!-- Ringkasan Omzet & Laba Bersih -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <span class="text-[11px] text-slate-400 block">Omzet Sukses</span>
+                    <span id="adminTotalRevenue" class="text-sm sm:text-base font-extrabold text-white mt-1 block">Rp 0</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <span class="text-[11px] text-slate-400 block">Laba Bersih</span>
+                    <span id="adminTotalProfit" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-1 block">Rp 0</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <span class="text-[11px] text-slate-400 block">Order Pending</span>
+                    <span id="adminPendingCount" class="text-sm sm:text-base font-extrabold text-amber-400 mt-1 block">0</span>
+                </div>
+            </div>
+
+            <!-- Sub-Tab Admin -->
+            <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+                <button type="button" onclick="switchAdminTab('orders')" id="admTab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Antrean Order</button>
+                <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket & Harga</button>
+                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot & Bayar</button>
+            </div>
+
+            <!-- SUB-TAB 1: DAFTAR ORDER MASUK -->
+            <div id="adminPanel-orders" class="space-y-3">
+                <div id="adminOrdersList" class="space-y-3"></div>
+            </div>
+
+            <!-- SUB-TAB 2: KELOLA GAME & PAKET HARGA -->
+            <div id="adminPanel-products" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400">Daftar Paket Mata Uang Game</span>
+                    <button type="button" onclick="openAddPackageModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Paket
+                    </button>
+                </div>
+                <div id="adminPackagesList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- SUB-TAB 3: PENGATURAN BOT TELEGRAM & METODE BAYAR -->
+            <div id="adminPanel-settings" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <form id="storeSettingsForm" class="space-y-4">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-400">1. Koneksi Bot Telegram Admin</h4>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram Bot Token (dari @BotFather)</label>
+                        <input type="text" id="cfgBotToken" placeholder="Contoh: 7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram Chat ID Admin (dari @userinfobot)</label>
+                        <input type="text" id="cfgChatId" placeholder="Contoh: 987654321" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
+                    </div>
+
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-400 pt-2 border-t border-slate-800">2. Informasi Toko & Pembayaran</h4>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Toko Game</label>
+                        <input type="text" id="cfgStoreName" placeholder="Kyro TopUp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nomor DANA / GoPay / Rekening Tujuan</label>
+                        <input type="text" id="cfgPayInfo" placeholder="DANA / GoPay: 081234567890 a.n Kyro[4561]" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">URL Gambar QRIS (Opsional)</label>
+                        <input type="url" id="cfgQrisUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">PIN Masuk Admin (Default: 123456)</label>
+                        <input type="password" id="cfgAdminPin" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg">
+                        Simpan Pengaturan Cloud
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL LOGIN PIN ADMIN ==================== -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-brand-500/20 text-brand-400 mx-auto flex items-center justify-center">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-extrabold text-base text-white">Akses Admin Store</h3>
+                <p class="text-xs text-slate-400 mt-1">Masukkan PIN Admin (Default: 123456)</p>
+            </div>
+            <input type="password" id="adminPinInput" placeholder="••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-center text-lg font-bold tracking-widest text-white">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="document.getElementById('adminPinModal').classList.add('hidden')" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Batal</button>
+                <button type="button" onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-brand-600 text-xs font-bold text-white">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH PAKET TOP UP ==================== -->
+    <div id="addPackageModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-white">Tambah Paket Mata Uang Game</h3>
+                <button type="button" onclick="document.getElementById('addPackageModal').classList.add('hidden')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="addPackageForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Game</label>
+                    <input type="text" id="pkgGameName" required placeholder="Contoh: Mobile Legends / Free Fire / Roblox" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Paket / Jumlah Item</label>
+                    <input type="text" id="pkgItemName" required placeholder="Contoh: 86 Diamonds / Weekly Diamond Pass" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Modal (Rp)</label>
+                        <input type="number" id="pkgCostPrice" required min="0" placeholder="18000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Jual (Rp)</label>
+                        <input type="number" id="pkgSellPrice" required min="100" placeholder="20000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs">Simpan Paket</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & LOGIKA APLIKASI ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase Anda (dodit-20ab0)
+        const storeAppId = 'KyroTopUp';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBClBI961RmiYyqhgcLf7ZKnx_1facbm-Y",
+            authDomain: "kyrotopup.firebaseapp.com",
+            projectId: "kyrotopup",
+            storageBucket: "kyrotopup.firebasestorage.app",
+            messagingSenderId: "997838075616",
+            appId: "1:997838075616:web:9c179c126dc879621ac285",
+            measurementId: "G-BHJFZCC42R"
+        };
+
+        let app, auth, db;
+        let currentUser = null;
+
+        // Data Bawaan Jika Belum Ada Paket di Cloud
+        const DEFAULT_PACKAGES = [
+            { id: 'def-1', game: 'Mobile Legends', name: '86 Diamonds', cost: 18500, price: 21000, active: true },
+            { id: 'def-2', game: 'Mobile Legends', name: '172 Diamonds', cost: 37000, price: 41500, active: true },
+            { id: 'def-3', game: 'Mobile Legends', name: 'Weekly Diamond Pass', cost: 24000, price: 27500, active: true },
+            { id: 'def-4', game: 'Free Fire', name: '140 Diamonds', cost: 17500, price: 20000, active: true },
+            { id: 'def-5', game: 'Free Fire', name: '355 Diamonds', cost: 43000, price: 48000, active: true },
+            { id: 'def-6', game: 'Roblox', name: '400 Robux', cost: 58000, price: 65000, active: true },
+            { id: 'def-7', game: 'PUBG Mobile', name: '60 UC', cost: 13000, price: 15000, active: true }
+        ];
+
+        const PAYMENT_METHODS = [
+            { id: 'QRIS', label: 'QRIS All Payment', badge: 'Instan' },
+            { id: 'DANA', label: 'DANA', badge: 'E-Wallet' },
+            { id: 'GOPAY', label: 'GoPay', badge: 'E-Wallet' },
+            { id: 'SEABANK', label: 'SeaBank / BCA', badge: 'Transfer' }
+        ];
+
+        const state = {
+            packages: [],
+            orders: [],
+            selectedGame: 'Mobile Legends',
+            selectedPackage: null,
+            selectedPayment: 'QRIS',
+            trackedInvoiceId: null,
+            isAdminUnlocked: false,
+            settings: {
+                botToken: 'AAH81ouuR3ozzjwuh8JKDo8_2EcHMPTWg3A',
+                chatId: '9228840204',
+                storeName: 'KyroTopUp',
+                payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro[4561])',
+                qrisUrl: '',
+                adminPin: '123456'
+            }
+        };
+
+        lucide.createIcons();
+
+        function formatRp(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num) || 0);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800 border border-slate-700' : 'bg-emerald-600';
+            el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold animate-fade-in pointer-events-auto`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        // ==================== INIT FIREBASE ====================
+        async function initApp() {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        startStoreListeners();
+                        document.getElementById('loadingOverlay').classList.add('hidden');
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                showToast('Gagal memuat server: ' + err.message, 'error');
+            }
+        }
+
+        function startStoreListeners() {
+            // 1. Dengarkan Pengaturan Toko & Telegram
+            const settingsRef = doc(db, 'stores', storeAppId, 'config', 'main');
+            onSnapshot(settingsRef, (snap) => {
+                if (snap.exists()) {
+                    state.settings = { ...state.settings, ...snap.data() };
+                }
+                applySettingsToUI();
+            });
+
+            // 2. Dengarkan Daftar Paket Game
+            const pkgCol = collection(db, 'stores', storeAppId, 'packages');
+            onSnapshot(pkgCol, (snap) => {
+                if (snap.empty) {
+                    state.packages = DEFAULT_PACKAGES;
+                } else {
+                    const list = [];
+                    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (a.price || 0) - (b.price || 0));
+                    state.packages = list;
+                }
+                renderStorefront();
+                renderAdminPackages();
+            });
+
+            // 3. Dengarkan Semua Orderan Real-Time
+            const ordersCol = collection(db, 'stores', storeAppId, 'orders');
+            onSnapshot(ordersCol, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                state.orders = list;
+                renderAdminOrders();
+                renderLocalRecentOrders();
+                if (state.trackedInvoiceId) {
+                    renderLiveTrackedOrder(state.trackedInvoiceId);
+                }
+            });
+        }
+
+        function applySettingsToUI() {
+            document.getElementById('storeBrandTitle').textContent = state.settings.storeName || 'Kyro TopUp';
+            document.getElementById('payAccountNumber').textContent = state.settings.payInfo || 'Hubungi Admin';
+            
+            const qrisContainer = document.getElementById('qrisImageContainer');
+            const qrisImg = document.getElementById('qrisImagePreview');
+            if (state.settings.qrisUrl && state.selectedPayment === 'QRIS') {
+                qrisImg.src = state.settings.qrisUrl;
+                qrisContainer.classList.remove('hidden');
+            } else {
+                qrisContainer.classList.add('hidden');
+            }
+
+            // Isi form admin
+            document.getElementById('cfgBotToken').value = state.settings.botToken || '';
+            document.getElementById('cfgChatId').value = state.settings.chatId || '';
+            document.getElementById('cfgStoreName').value = state.settings.storeName || '';
+            document.getElementById('cfgPayInfo').value = state.settings.payInfo || '';
+            document.getElementById('cfgQrisUrl').value = state.settings.qrisUrl || '';
+            document.getElementById('cfgAdminPin').value = state.settings.adminPin || '123456';
+        }
+
+        // ==================== RENDER STOREFRONT ====================
+        function renderStorefront() {
+            const games = [...new Set(state.packages.map(p => p.game))];
+            if (!games.includes(state.selectedGame) && games.length > 0) {
+                state.selectedGame = games[0];
+            }
+
+            const gameGrid = document.getElementById('gameSelectorGrid');
+            gameGrid.innerHTML = games.map(g => {
+                const active = g === state.selectedGame;
+                return `
+                    <button type="button" onclick="selectGame('${g}')" class="p-3.5 rounded-2xl border text-left transition-all ${active ? 'bg-brand-600/20 border-brand-500 text-white shadow-md shadow-brand-500/10' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}">
+                        <div class="font-bold text-xs truncate">${g}</div>
+                        <div class="text-[10px] mt-0.5 ${active ? 'text-brand-300' : 'text-slate-500'}">Top Up Resmi</div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('selectedGameBadge').textContent = state.selectedGame;
+
+            const filteredPkgs = state.packages.filter(p => p.game === state.selectedGame);
+            const pkgGrid = document.getElementById('packagesGrid');
+            pkgGrid.innerHTML = filteredPkgs.map(pkg => {
+                const isSelected = state.selectedPackage && state.selectedPackage.id === pkg.id;
+                return `
+                    <button type="button" onclick="selectPackage('${pkg.id}')" class="p-3.5 rounded-2xl border text-left transition-all ${isSelected ? 'bg-brand-600/20 border-brand-500 ring-1 ring-brand-500' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}">
+                        <div class="font-bold text-xs text-white leading-snug">${pkg.name}</div>
+                        <div class="text-xs font-extrabold text-emerald-400 mt-1.5">${formatRp(pkg.price)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const payGrid = document.getElementById('paymentMethodsGrid');
+            payGrid.innerHTML = PAYMENT_METHODS.map(pm => {
+                const isSelected = state.selectedPayment === pm.id;
+                return `
+                    <button type="button" onclick="selectPayment('${pm.id}')" class="p-3 rounded-2xl border text-left transition-all ${isSelected ? 'bg-brand-600/20 border-brand-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs">${pm.label}</span>
+                        </div>
+                        <span class="text-[10px] text-brand-400">${pm.badge}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('payMethodLabel').textContent = state.selectedPayment;
+            document.getElementById('checkoutTotalPrice').textContent = state.selectedPackage ? formatRp(state.selectedPackage.price) : 'Rp 0';
+            applySettingsToUI();
+        }
+
+        window.selectGame = function(gameName) {
+            state.selectedGame = gameName;
+            state.selectedPackage = null;
+            renderStorefront();
+        };
+
+        window.selectPackage = function(pkgId) {
+            state.selectedPackage = state.packages.find(p => p.id === pkgId) || null;
+            renderStorefront();
+        };
+
+        window.selectPayment = function(pmId) {
+            state.selectedPayment = pmId;
+            renderStorefront();
+        };
+
+        window.copyPaymentNumber = function() {
+            const text = document.getElementById('payAccountNumber').textContent;
+            navigator.clipboard?.writeText(text);
+            showToast('Nomor pembayaran disalin!');
+        };
+
+        // ==================== KIRIM ORDER KE FIREBASE & BOT TELEGRAM ====================
+        document.getElementById('submitOrderBtn').addEventListener('click', async () => {
+            const gameUserId = document.getElementById('orderUserId').value.trim();
+            const gameZoneId = document.getElementById('orderZoneId').value.trim();
+            const nickname = document.getElementById('orderNickname').value.trim();
+            const senderName = document.getElementById('orderSenderName').value.trim();
+
+            if (!gameUserId) return showToast('Masukkan User ID game terlebih dahulu!', 'error');
+            if (!state.selectedPackage) return showToast('Pilih nominal paket top-up!', 'error');
+            if (!senderName) return showToast('Masukkan nama pengirim transfer!', 'error');
+
+            const invoiceCode = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+            const orderData = {
+                invoice: invoiceCode,
+                game: state.selectedGame,
+                packageName: state.selectedPackage.name,
+                cost: Number(state.selectedPackage.cost) || 0,
+                price: Number(state.selectedPackage.price) || 0,
+                profit: (Number(state.selectedPackage.price) || 0) - (Number(state.selectedPackage.cost) || 0),
+                gameUserId,
+                gameZoneId,
+                nickname,
+                paymentMethod: state.selectedPayment,
+                senderName,
+                status: 'PENDING',
+                createdAtMs: Date.now()
+            };
+
+            const btn = document.getElementById('submitOrderBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Mengirim ke Bot Telegram...</span>`;
+
+            try {
+                // 1. Simpan ke Cloud Firestore menggunakan kode invoice sebagai ID dokumen
+                await setDoc(doc(db, 'stores', storeAppId, 'orders', invoiceCode), orderData);
+
+                // 2. Simpan ke riwayat lokal HP pembeli
+                const localHistory = JSON.parse(localStorage.getItem('Kyro_my_orders') || '[]');
+                localHistory.unshift(invoiceCode);
+                localStorage.setItem('Kyro_my_orders', JSON.stringify(localHistory.slice(0, 10)));
+
+                // 3. Kirim Notifikasi + Tombol Inline Konfirmasi ke Bot Telegram Admin
+                await sendOrderToTelegramBot(orderData);
+
+                showToast('Order terkirim! Menunggu konfirmasi Admin.');
+                state.trackedInvoiceId = invoiceCode;
+                switchView('track');
+                renderLiveTrackedOrder(invoiceCode);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat pesanan: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Saya Sudah Bayar & Kirim Order</span>`;
+                lucide.createIcons();
+            }
+        });
+
+        async function sendOrderToTelegramBot(order) {
+            const token = state.settings.botToken;
+            const chatId = state.settings.chatId;
+            if (!token || !chatId) {
+                console.warn('Bot Token / Chat ID belum diatur di Panel Admin.');
+                return;
+            }
+
+            const fullGameId = order.gameZoneId ? `${order.gameUserId} (${order.gameZoneId})` : order.gameUserId;
+            const text = [
+                `🔔 *PESANAN TOP-UP BARU!*`,
+                `━━━━━━━━━━━━━━━━━━`,
+                `🧾 *Invoice:* \`${order.invoice}\``,
+                `🎮 *Game:* ${order.game}`,
+                `💎 *Item:* ${order.packageName}`,
+                `🆔 *ID Akun:* \`${fullGameId}\``,
+                order.nickname ? `👤 *Nickname:* ${order.nickname}` : null,
+                `💰 *Total Bayar:* *${formatRp(order.price)}*`,
+                `💳 *Metode:* ${order.paymentMethod}`,
+                `🏦 *Pengirim:* ${order.senderName}`,
+                `━━━━━━━━━━━━━━━━━━`,
+                `Cek dana masuk, kirim item, lalu tekan tombol konfirmasi di bawah:`
+            ].filter(Boolean).join('\n');
+
+            await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: text,
+                    parse_mode: 'Markdown',
+                    reply_markup: {
+                        inline_keyboard: [[
+                            { text: '✅ Konfirmasi & Selesai', callback_data: `CONFIRM_${order.invoice}` },
+                            { text: '❌ Tolak Order', callback_data: `REJECT_${order.invoice}` }
+                        ]]
+                    }
+                })
+            });
+        }
+
+        // ==================== LACAK STATUS PESANAN REAL-TIME ====================
+        window.searchInvoice = function() {
+            const code = document.getElementById('trackInvoiceInput').value.trim().toUpperCase();
+            if (!code) return showToast('Masukkan kode invoice!', 'error');
+            state.trackedInvoiceId = code;
+            renderLiveTrackedOrder(code);
+        };
+
+        function renderLiveTrackedOrder(invoiceCode) {
+            const card = document.getElementById('liveOrderStatusCard');
+            const order = state.orders.find(o => o.invoice === invoiceCode);
+            
+            card.classList.remove('hidden');
+            if (!order) {
+                card.innerHTML = `<p class="text-xs text-rose-400 text-center font-bold">Kode Invoice "${invoiceCode}" tidak ditemukan.</p>`;
+                return;
+            }
+
+            const statusBadge = order.status === 'SUCCESS'
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold">✅ TRANSAKSI SUKSES</span>`
+                : order.status === 'REJECTED'
+                    ? `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-extrabold">❌ PESANAN DITOLAK</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-extrabold animate-pulse">⏳ MENUNGGU KONFIRMASI ADMIN</span>`;
+
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Kode Invoice</span>
+                        <span class="text-base font-extrabold font-mono text-white">${order.invoice}</span>
+                    </div>
+                    ${statusBadge}
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div><span class="text-slate-400 block">Game</span><strong class="text-white">${order.game}</strong></div>
+                    <div><span class="text-slate-400 block">Item</span><strong class="text-white">${order.packageName}</strong></div>
+                    <div><span class="text-slate-400 block">User ID</span><strong class="text-white font-mono">${order.gameUserId} ${order.gameZoneId ? '('+order.gameZoneId+')' : ''}</strong></div>
+                    <div><span class="text-slate-400 block">Total Bayar</span><strong class="text-emerald-400">${formatRp(order.price)}</strong></div>
+                </div>
+                <p class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    ${order.status === 'SUCCESS' 
+                        ? '🎉 Mata uang game telah dikirim oleh Admin! Silakan cek akun game Anda.' 
+                        : order.status === 'REJECTED'
+                            ? '⚠️ Pesanan dibatalkan/dana belum masuk. Silakan hubungi Admin.'
+                            : 'Halaman ini terhubung langsung ke Bot Telegram Admin. Status akan otomatis berubah hijau begitu Admin menekan tombol Konfirmasi.'}
+                </p>
+            `;
+        }
+
+        function renderLocalRecentOrders() {
+            const container = document.getElementById('localRecentOrdersList');
+            const codes = JSON.parse(localStorage.getItem('Kyro_my_orders') || '[]');
+            const matched = codes.map(c => state.orders.find(o => o.invoice === c)).filter(Boolean);
+
+            if (matched.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 py-3">Belum ada riwayat pesanan di browser ini.</p>`;
+                return;
+            }
+
+            container.innerHTML = matched.map(o => `
+                <div onclick="state.trackedInvoiceId='${o.invoice}'; renderLiveTrackedOrder('${o.invoice}')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-slate-800/40 px-2 rounded-xl">
+                    <div>
+                        <div class="text-xs font-bold text-white">${o.game} - ${o.packageName}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">${o.invoice} • ${formatRp(o.price)}</div>
+                    </div>
+                    <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${o.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : o.status === 'REJECTED' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}">${o.status}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== PANEL ADMIN ====================
+        window.switchView = function(view) {
+            ['store', 'track', 'admin'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+            });
+            lucide.createIcons();
+        };
+
+        window.openAdminGate = function() {
+            if (state.isAdminUnlocked) {
+                switchView('admin');
+            } else {
+                document.getElementById('adminPinModal').classList.remove('hidden');
+            }
+        };
+
+        window.verifyAdminPin = function() {
+            const input = document.getElementById('adminPinInput').value;
+            const correctPin = state.settings.adminPin || '123456';
+            if (input === correctPin) {
+                state.isAdminUnlocked = true;
+                document.getElementById('adminPinModal').classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+                switchView('admin');
+                showToast('Selamat datang di Dashboard Admin!');
+            } else {
+                showToast('PIN Admin salah!', 'error');
+            }
+        };
+
+        window.switchAdminTab = function(tab) {
+            ['orders', 'products', 'settings'].forEach(t => {
+                document.getElementById(`adminPanel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`admTab-${t}`);
+                btn.className = t === tab 
+                    ? 'py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white' 
+                    : 'py-2.5 rounded-xl text-xs font-bold text-slate-400';
+            });
+        };
+
+        function renderAdminOrders() {
+            let rev = 0, prof = 0, pending = 0;
+            state.orders.forEach(o => {
+                if (o.status === 'SUCCESS') {
+                    rev += Number(o.price) || 0;
+                    prof += Number(o.profit) || 0;
+                } else if (o.status === 'PENDING') {
+                    pending++;
+                }
+            });
+
+            document.getElementById('adminTotalRevenue').textContent = formatRp(rev);
+            document.getElementById('adminTotalProfit').textContent = formatRp(prof);
+            document.getElementById('adminPendingCount').textContent = pending;
+
+            const list = document.getElementById('adminOrdersList');
+            if (state.orders.length === 0) {
+                list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">Belum ada pesanan masuk.</div>`;
+                return;
+            }
+
+            list.innerHTML = state.orders.map(o => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono font-extrabold text-brand-400">${o.invoice}</span>
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${o.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : o.status === 'REJECTED' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}">${o.status}</span>
+                    </div>
+                    <div class="text-xs space-y-1">
+                        <div class="font-bold text-white">${o.game} — ${o.packageName} (${formatRp(o.price)})</div>
+                        <div class="text-slate-400">ID Akun: <span class="text-white font-mono">${o.gameUserId} ${o.gameZoneId ? '('+o.gameZoneId+')' : ''}</span></div>
+                        <div class="text-slate-400">Pengirim: <span class="text-slate-200">${o.senderName} (${o.paymentMethod})</span></div>
+                    </div>
+                    ${o.status === 'PENDING' ? `
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                            <button type="button" onclick="adminUpdateOrderStatus('${o.invoice}', 'SUCCESS')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ Konfirmasi Sukses</button>
+                            <button type="button" onclick="adminUpdateOrderStatus('${o.invoice}', 'REJECTED')" class="py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 text-xs font-bold">❌ Tolak</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.adminUpdateOrderStatus = async function(invoice, newStatus) {
+            try {
+                await updateDoc(doc(db, 'stores', storeAppId, 'orders', invoice), { status: newStatus });
+                showToast(`Status ${invoice} diubah menjadi ${newStatus}`);
+            } catch (err) {
+                showToast('Gagal mengubah status: ' + err.message, 'error');
+            }
+        };
+
+        // Kelola Paket Game
+        window.openAddPackageModal = function() {
+            document.getElementById('addPackageModal').classList.remove('hidden');
+        };
+
+        document.getElementById('addPackageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                game: document.getElementById('pkgGameName').value.trim(),
+                name: document.getElementById('pkgItemName').value.trim(),
+                cost: Number(document.getElementById('pkgCostPrice').value),
+                price: Number(document.getElementById('pkgSellPrice').value),
+                active: true
+            };
+            document.getElementById('addPackageModal').classList.add('hidden');
+            try {
+                await addDoc(collection(db, 'stores', storeAppId, 'packages'), data);
+                showToast('Paket berhasil ditambahkan ke katalog!');
+                e.target.reset();
+            } catch (err) {
+                showToast('Gagal menambah paket: ' + err.message, 'error');
+            }
+        });
+
+        function renderAdminPackages() {
+            const list = document.getElementById('adminPackagesList');
+            list.innerHTML = state.packages.map(p => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-white">${p.game} — ${p.name}</div>
+                        <div class="text-[11px] text-slate-400">Modal: ${formatRp(p.cost)} • Jual: <span class="text-emerald-400 font-bold">${formatRp(p.price)}</span></div>
+                    </div>
+                    ${!p.id.startsWith('def-') ? `
+                        <button type="button" onclick="deletePackage('${p.id}')" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : `<span class="text-[10px] text-slate-500">Default</span>`}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.deletePackage = async function(id) {
+            await deleteDoc(doc(db, 'stores', storeAppId, 'packages', id));
+            showToast('Paket dihapus.');
+        };
+
+        // Simpan Pengaturan Bot Telegram & Toko
+        document.getElementById('storeSettingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newSettings = {
+                botToken: document.getElementById('cfgBotToken').value.trim(),
+                chatId: document.getElementById('cfgChatId').value.trim(),
+                storeName: document.getElementById('cfgStoreName').value.trim() || 'Kyro TopUp',
+                payInfo: document.getElementById('cfgPayInfo').value.trim(),
+                qrisUrl: document.getElementById('cfgQrisUrl').value.trim(),
+                adminPin: document.getElementById('cfgAdminPin').value.trim() || '123456'
+            };
+            try {
+                await setDoc(doc(db, 'stores', storeAppId, 'config', 'main'), newSettings, { merge: true });
+                showToast('Pengaturan Bot Telegram & Store tersimpan!');
+            } catch (err) {
+                showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
