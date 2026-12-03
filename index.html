@@ -71,7 +71,6 @@
                     <i data-lucide="gamepad-2" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <!-- DIPERBAIKI: ID storeBrandTitle dikembalikan agar tidak error -->
                     <h1 id="storeBrandTitle" class="font-extrabold text-base tracking-tight text-white">Kyro TopUp</h1>
                     <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -95,79 +94,89 @@
     <!-- ==================== KONTEN UTAMA ==================== -->
     <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-5 pb-20">
 
-        <!-- ========== VIEW 1: HALAMAN STORE (PEMBELI) ========== -->
+        <!-- ========== VIEW 1: PILIH GAME (KATALOG UTAMA) ========== -->
         <section id="view-store" class="space-y-6 animate-fade-in">
-            
             <!-- Banner Promo -->
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20">
                 <div class="relative z-10 max-w-md">
                     <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-2">Fast Response 24/7</span>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Top Up Mata Uang Game Murah & Kilat!</h2>
-                    <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game, masukkan ID akun, bayar, dan pesanan langsung diteruskan ke Telegram Admin untuk diproses dalam hitungan detik.</p>
+                    <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game favoritmu di bawah ini untuk mulai melakukan top-up secara instan.</p>
                 </div>
                 <i data-lucide="sparkles" class="w-28 h-28 text-white/10 absolute -right-4 -bottom-4"></i>
             </div>
 
-            <!-- LANGKAH 1: PILIH GAME -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">1</span>
-                    <h3 class="font-bold text-sm text-white">Pilih Game Favorit</h3>
-                </div>
-                <div id="gameSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- Daftar Game Grid ala Sipshop -->
+            <div class="space-y-3">
+                <h3 class="font-extrabold text-sm text-white px-1">🎮 Pilih Game</h3>
+                <div id="gameCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <!-- Diisi via JS -->
                 </div>
             </div>
+        </section>
 
-            <!-- LANGKAH 2: MASUKKAN DATA AKUN GAME -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
+        <!-- ========== VIEW 2: DETAIL / OVERLAY GAME TERPILIH ========== -->
+        <section id="view-game-detail" class="hidden space-y-5 animate-fade-in">
+            <button type="button" onclick="switchView('store')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-white px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Beranda
+            </button>
+
+            <!-- Header Info Game Terpilih -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400 text-xl font-black shrink-0" id="selectedGameInitial">
+                    ML
+                </div>
+                <div>
+                    <h2 id="activeGameTitle" class="text-lg font-extrabold text-white">Mobile Legends</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Masukkan Data Akun & Pilih Nominal Top Up</p>
+                </div>
+            </div>
+
+            <!-- LANGKAH 1: MASUKKAN DATA AKUN (Server ID otomatis muncul jika butuh) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">2</span>
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">1</span>
                     <h3 class="font-bold text-sm text-white">Masukkan Data Akun Game</h3>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">User ID / Player ID <span class="text-rose-400">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">User ID <span class="text-rose-400">*</span></label>
                         <input type="text" id="orderUserId" placeholder="Contoh: 123456789" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                     <div id="serverInputWrapper">
-                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Zone / Server ID (Jika ada)</label>
-                        <input type="text" id="orderZoneId" placeholder="Contoh: 2045 / Asia" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5" id="serverInputLabel">Zone / Server ID <span class="text-rose-400">*</span></label>
+                        <input type="text" id="orderZoneId" placeholder="Contoh: 2045" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nickname / Catatan Pembeli (Opsional)</label>
-                    <input type="text" id="orderNickname" placeholder="Contoh: ProPlayer99" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nickname (Opsional)</label>
+                    <input type="text" id="orderNickname" placeholder="Nama Akun Game" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
             </div>
 
-            <!-- LANGKAH 3: PILIH NOMINAL TOP UP -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">3</span>
-                        <h3 class="font-bold text-sm text-white">Pilih Nominal Top Up</h3>
-                    </div>
-                    <span id="selectedGameBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">-</span>
+            <!-- LANGKAH 2: PILIH NOMINAL TOP UP -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">2</span>
+                    <h3 class="font-bold text-sm text-white">Pilih Nominal Top Up</h3>
                 </div>
                 <div id="packagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     <!-- Diisi via JS -->
                 </div>
             </div>
 
-            <!-- LANGKAH 4: METODE PEMBAYARAN & KONFIRMASI -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
+            <!-- LANGKAH 3: METODE PEMBAYARAN & CHECKOUT -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">4</span>
-                    <h3 class="font-bold text-sm text-white">Metode Pembayaran</h3>
+                    <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">3</span>
+                    <h3 class="font-bold text-sm text-white">Pilih Metode Pembayaran</h3>
                 </div>
 
                 <div id="paymentMethodsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <!-- Diisi via JS -->
                 </div>
 
-                <!-- Box Instruksi Pembayaran -->
-                <div id="paymentInstructionBox" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs text-slate-400">Tujuan Pembayaran:</span>
                         <span id="payMethodLabel" class="text-xs font-extrabold text-brand-400">QRIS / E-Wallet</span>
@@ -176,18 +185,13 @@
                         <code id="payAccountNumber" class="text-sm font-extrabold text-white tracking-wide">0895-1715-4561 (a.n Kyro)</code>
                         <button type="button" onclick="copyPaymentNumber()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Salin</button>
                     </div>
-                    <div id="qrisImageContainer" class="hidden pt-2 text-center">
-                        <img id="qrisImagePreview" src="" alt="QRIS Pembayaran" class="w-48 h-48 mx-auto rounded-2xl border border-slate-700 object-contain bg-white p-2">
-                        <p class="text-[11px] text-slate-400 mt-1.5">Scan QRIS di atas sesuai total tagihan</p>
-                    </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1.5">Nama Pengirim / Atas Nama Rekening <span class="text-rose-400">*</span></label>
-                    <input type="text" id="orderSenderName" placeholder="Contoh: Budi Santoso (untuk cek mutasi)" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="orderSenderName" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
 
-                <!-- Ringkasan & Tombol Checkout -->
                 <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs text-slate-400 block">Total Pembayaran</span>
@@ -195,146 +199,107 @@
                     </div>
                     <button type="button" id="submitOrderBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 active:scale-95 transition-all">
                         <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Saya Sudah Bayar & Kirim Order</span>
+                        <span>Beli Sekarang & Kirim Order</span>
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- ========== VIEW 2: STATUS PESANAN LIVE (PELANGGAN) ========== -->
+        <!-- ========== VIEW 3: LACAK PESANAN ========== -->
         <section id="view-track" class="hidden space-y-5 animate-fade-in">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-extrabold text-white">Lacak Status Pesanan</h2>
                     <p class="text-xs text-slate-400">Status diperbarui otomatis saat Admin klik Konfirmasi di Telegram</p>
                 </div>
-                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-brand-400">
-                    + Order Baru
-                </button>
+                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-brand-400">Kembali</button>
             </div>
-
-            <!-- Input Cari Invoice -->
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex gap-2">
-                <input type="text" id="trackInvoiceInput" placeholder="Masukkan Kode Invoice (contoh: INV-12345)" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white uppercase font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input type="text" id="trackInvoiceInput" placeholder="Masukkan Kode Invoice (contoh: INV-12345)" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white uppercase font-mono focus:outline-none">
                 <button type="button" onclick="searchInvoice()" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Lacak</button>
             </div>
-
-            <!-- Kartu Detail Status Live -->
-            <div id="liveOrderStatusCard" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-                <!-- Diisi dinamis via onSnapshot -->
-            </div>
-
-            <!-- Riwayat Order Terakhir di Perangkat Ini -->
+            <div id="liveOrderStatusCard" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4"></div>
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pesanan Terakhir di HP Ini</h3>
                 <div id="localRecentOrdersList" class="divide-y divide-slate-800"></div>
             </div>
         </section>
 
-        <!-- ========== VIEW 3: DASHBOARD ADMIN PENJUAL ========== -->
+        <!-- ========== VIEW 4: DASHBOARD ADMIN ========== -->
         <section id="view-admin" class="hidden space-y-5 animate-fade-in">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-                        Dashboard Admin Store
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i> Dashboard Admin
                     </h2>
-                    <p class="text-xs text-slate-400">Kelola order masuk, paket harga, & koneksi Bot Telegram</p>
+                    <p class="text-xs text-slate-400">Kelola order masuk & paket game</p>
                 </div>
-                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
-                    Lihat Toko
-                </button>
+                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">Lihat Toko</button>
             </div>
 
-            <!-- Ringkasan Omzet & Laba Bersih -->
             <div class="grid grid-cols-3 gap-3">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 block">Omzet Sukses</span>
-                    <span id="adminTotalRevenue" class="text-sm sm:text-base font-extrabold text-white mt-1 block">Rp 0</span>
+                    <span id="adminTotalRevenue" class="text-sm font-extrabold text-white mt-1 block">Rp 0</span>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 block">Laba Bersih</span>
-                    <span id="adminTotalProfit" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-1 block">Rp 0</span>
+                    <span id="adminTotalProfit" class="text-sm font-extrabold text-emerald-400 mt-1 block">Rp 0</span>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] text-slate-400 block">Order Pending</span>
-                    <span id="adminPendingCount" class="text-sm sm:text-base font-extrabold text-amber-400 mt-1 block">0</span>
+                    <span id="adminPendingCount" class="text-sm font-extrabold text-amber-400 mt-1 block">0</span>
                 </div>
             </div>
 
-            <!-- Sub-Tab Admin -->
             <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-2xl border border-slate-800">
-                <button type="button" onclick="switchAdminTab('orders')" id="admTab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Antrean Order</button>
-                <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket & Harga</button>
-                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot & Bayar</button>
+                <button type="button" onclick="switchAdminTab('orders')" id="admTab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Antrean</button>
+                <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket</button>
+                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot</button>
             </div>
 
-            <!-- SUB-TAB 1: DAFTAR ORDER MASUK -->
-            <div id="adminPanel-orders" class="space-y-3">
-                <div id="adminOrdersList" class="space-y-3"></div>
-            </div>
-
-            <!-- SUB-TAB 2: KELOLA GAME & PAKET HARGA -->
+            <div id="adminPanel-orders" class="space-y-3"><div id="adminOrdersList" class="space-y-3"></div></div>
             <div id="adminPanel-products" class="hidden space-y-4">
                 <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-400">Daftar Paket Mata Uang Game</span>
-                    <button type="button" onclick="openAddPackageModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Paket
-                    </button>
+                    <span class="text-xs font-bold text-slate-400">Daftar Paket Game</span>
+                    <button type="button" onclick="openAddPackageModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Tambah</button>
                 </div>
                 <div id="adminPackagesList" class="space-y-2.5"></div>
             </div>
-
-            <!-- SUB-TAB 3: PENGATURAN BOT TELEGRAM & METODE BAYAR -->
             <div id="adminPanel-settings" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <form id="storeSettingsForm" class="space-y-4">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-400">1. Koneksi Bot Telegram Admin</h4>
+                    <h4 class="text-xs font-extrabold text-brand-400">Koneksi Telegram</h4>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram Bot Token (dari @BotFather)</label>
-                        <input type="text" id="cfgBotToken" placeholder="Contoh: 7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Bot Token</label>
+                        <input type="text" id="cfgBotToken" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram Chat ID Admin (dari @userinfobot)</label>
-                        <input type="text" id="cfgChatId" placeholder="Contoh: 987654321" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Chat ID</label>
+                        <input type="text" id="cfgChatId" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
                     </div>
-
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-400 pt-2 border-t border-slate-800">2. Informasi Toko & Pembayaran</h4>
+                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">Info Toko</h4>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Toko Game</label>
-                        <input type="text" id="cfgStoreName" placeholder="Kyro TopUp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nomor DANA / GoPay / Rekening Tujuan</label>
-                        <input type="text" id="cfgPayInfo" placeholder="DANA / GoPay: 081234567890 a.n Kyro" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Toko</label>
+                        <input type="text" id="cfgStoreName" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">URL Gambar QRIS (Opsional)</label>
-                        <input type="url" id="cfgQrisUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Info Pembayaran</label>
+                        <input type="text" id="cfgPayInfo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">PIN Masuk Admin (Default: 123456)</label>
-                        <input type="password" id="cfgAdminPin" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">PIN Admin</label>
+                        <input type="password" id="cfgAdminPin" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
-
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg">
-                        Simpan Pengaturan Cloud
-                    </button>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs">Simpan</button>
                 </form>
             </div>
         </section>
-
     </main>
 
-    <!-- ==================== MODAL LOGIN PIN ADMIN ==================== -->
+    <!-- MODAL PIN ADMIN -->
     <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-brand-500/20 text-brand-400 mx-auto flex items-center justify-center">
-                <i data-lucide="lock" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 class="font-extrabold text-base text-white">Akses Admin Store</h3>
-                <p class="text-xs text-slate-400 mt-1">Masukkan PIN Admin (Default: 123456)</p>
-            </div>
+            <h3 class="font-extrabold text-base text-white">PIN Admin</h3>
             <input type="password" id="adminPinInput" placeholder="••••••" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-center text-lg font-bold tracking-widest text-white">
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="document.getElementById('adminPinModal').classList.add('hidden')" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Batal</button>
@@ -343,46 +308,30 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL TAMBAH PAKET TOP UP ==================== -->
+    <!-- MODAL TAMBAH PAKET -->
     <div id="addPackageModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-base text-white">Tambah Paket Mata Uang Game</h3>
-                <button type="button" onclick="document.getElementById('addPackageModal').classList.add('hidden')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <h3 class="font-extrabold text-base text-white">Tambah Paket Game</h3>
+                <button type="button" onclick="document.getElementById('addPackageModal').classList.add('hidden')" class="text-slate-400">✕</button>
             </div>
             <form id="addPackageForm" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Game</label>
-                    <input type="text" id="pkgGameName" required placeholder="Contoh: Mobile Legends / Free Fire / Roblox" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                <input type="text" id="pkgGameName" required placeholder="Nama Game" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                <input type="text" id="pkgItemName" required placeholder="Nama Item (contoh: 86 Diamonds)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="pkgCostPrice" required placeholder="Harga Modal" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    <input type="number" id="pkgSellPrice" required placeholder="Harga Jual" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Paket / Jumlah Item</label>
-                    <input type="text" id="pkgItemName" required placeholder="Contoh: 86 Diamonds / Weekly Diamond Pass" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Modal (Rp)</label>
-                        <input type="number" id="pkgCostPrice" required min="0" placeholder="18000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Jual (Rp)</label>
-                        <input type="number" id="pkgSellPrice" required min="100" placeholder="20000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs">Simpan Paket</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs">Simpan</button>
             </form>
         </div>
     </div>
 
-    <!-- ==================== FIREBASE & LOGIKA APLIKASI ==================== -->
+    <!-- SCRIPT FIREBASE & LOGIKA -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { 
-            getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const storeAppId = 'KyroTopUp';
         const firebaseConfig = {
@@ -418,7 +367,7 @@
         const state = {
             packages: [],
             orders: [],
-            selectedGame: 'Mobile Legends',
+            selectedGame: '',
             selectedPackage: null,
             selectedPayment: 'QRIS',
             trackedInvoiceId: null,
@@ -428,7 +377,6 @@
                 chatId: '9228840204',
                 storeName: 'KyroTopUp',
                 payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro)',
-                qrisUrl: '',
                 adminPin: '123456'
             }
         };
@@ -442,7 +390,7 @@
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toastContainer');
             const el = document.createElement('div');
-            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800 border border-slate-700' : 'bg-emerald-600';
+            const bg = type === 'error' ? 'bg-rose-600' : 'bg-emerald-600';
             el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold animate-fade-in pointer-events-auto`;
             el.textContent = msg;
             container.appendChild(el);
@@ -472,16 +420,12 @@
         }
 
         function startStoreListeners() {
-            const settingsRef = doc(db, 'stores', storeAppId, 'config', 'main');
-            onSnapshot(settingsRef, (snap) => {
-                if (snap.exists()) {
-                    state.settings = { ...state.settings, ...snap.data() };
-                }
+            onSnapshot(doc(db, 'stores', storeAppId, 'config', 'main'), (snap) => {
+                if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
                 applySettingsToUI();
             });
 
-            const pkgCol = collection(db, 'stores', storeAppId, 'packages');
-            onSnapshot(pkgCol, (snap) => {
+            onSnapshot(collection(db, 'stores', storeAppId, 'packages'), (snap) => {
                 if (snap.empty) {
                     state.packages = DEFAULT_PACKAGES;
                 } else {
@@ -490,72 +434,83 @@
                     list.sort((a, b) => (a.price || 0) - (b.price || 0));
                     state.packages = list;
                 }
-                renderStorefront();
+                renderGameCatalog();
                 renderAdminPackages();
             });
 
-            const ordersCol = collection(db, 'stores', storeAppId, 'orders');
-            onSnapshot(ordersCol, (snap) => {
+            onSnapshot(collection(db, 'stores', storeAppId, 'orders'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
                 list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                 state.orders = list;
                 renderAdminOrders();
                 renderLocalRecentOrders();
-                if (state.trackedInvoiceId) {
-                    renderLiveTrackedOrder(state.trackedInvoiceId);
-                }
+                if (state.trackedInvoiceId) renderLiveTrackedOrder(state.trackedInvoiceId);
             });
         }
 
         function applySettingsToUI() {
             const storeTitleEl = document.getElementById('storeBrandTitle');
-            if (storeTitleEl) {
-                storeTitleEl.textContent = state.settings.storeName || 'Kyro TopUp';
-            }
+            if (storeTitleEl) storeTitleEl.textContent = state.settings.storeName || 'Kyro TopUp';
             const payAccEl = document.getElementById('payAccountNumber');
-            if (payAccEl) {
-                payAccEl.textContent = state.settings.payInfo || 'Hubungi Admin';
-            }
-            
-            const qrisContainer = document.getElementById('qrisImageContainer');
-            const qrisImg = document.getElementById('qrisImagePreview');
-            if (state.settings.qrisUrl && state.selectedPayment === 'QRIS') {
-                qrisImg.src = state.settings.qrisUrl;
-                qrisContainer.classList.remove('hidden');
-            } else {
-                qrisContainer.classList.add('hidden');
-            }
+            if (payAccEl) payAccEl.textContent = state.settings.payInfo || 'Hubungi Admin';
 
             document.getElementById('cfgBotToken').value = state.settings.botToken || '';
             document.getElementById('cfgChatId').value = state.settings.chatId || '';
             document.getElementById('cfgStoreName').value = state.settings.storeName || '';
             document.getElementById('cfgPayInfo').value = state.settings.payInfo || '';
-            document.getElementById('cfgQrisUrl').value = state.settings.qrisUrl || '';
             document.getElementById('cfgAdminPin').value = state.settings.adminPin || '123456';
         }
 
-        function renderStorefront() {
+        // Render Katalog Game di Beranda ala Sipshop
+        function renderGameCatalog() {
             const games = [...new Set(state.packages.map(p => p.game))];
-            if (!games.includes(state.selectedGame) && games.length > 0) {
-                state.selectedGame = games[0];
-            }
-
-            const gameGrid = document.getElementById('gameSelectorGrid');
-            gameGrid.innerHTML = games.map(g => {
-                const active = g === state.selectedGame;
+            const grid = document.getElementById('gameCatalogGrid');
+            
+            grid.innerHTML = games.map(game => {
+                const initial = game.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
                 return `
-                    <button type="button" onclick="selectGame('${g}')" class="p-3.5 rounded-2xl border text-left transition-all ${active ? 'bg-brand-600/20 border-brand-500 text-white shadow-md shadow-brand-500/10' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'}">
-                        <div class="font-bold text-xs truncate">${g}</div>
-                        <div class="text-[10px] mt-0.5 ${active ? 'text-brand-300' : 'text-slate-500'}">Top Up Resmi</div>
-                    </button>
+                    <div onclick="openGameDetail('${game}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl p-4 flex flex-col items-center text-center gap-3 cursor-pointer transition-all hover:scale-[1.02] shadow-lg group">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:rotate-3 transition-transform">
+                            ${initial}
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors">${game}</h4>
+                            <span class="text-[10px] text-slate-400">Instan 24 Jam</span>
+                        </div>
+                    </div>
                 `;
             }).join('');
+        }
 
-            document.getElementById('selectedGameBadge').textContent = state.selectedGame;
+        // Buka Overlay Detail Game
+        window.openGameDetail = function(gameName) {
+            state.selectedGame = gameName;
+            state.selectedPackage = null;
+            
+            document.getElementById('activeGameTitle').textContent = gameName;
+            document.getElementById('selectedGameInitial').textContent = gameName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            
+            // Logika cek apakah game butuh Zone/Server ID (misal: Mobile Legends)
+            const serverWrapper = document.getElementById('serverInputWrapper');
+            const lowerGame = gameName.toLowerCase();
+            if (lowerGame.includes('mobile legends') || lowerGame.includes('mlbb')) {
+                serverWrapper.classList.remove('hidden');
+                document.getElementById('serverInputLabel').innerHTML = 'Zone / Server ID <span class="text-rose-400">*</span>';
+            } else {
+                // Sembunyikan field server jika game seperti Free Fire / Roblox / PUBG yang tidak butuh server id
+                serverWrapper.classList.add('hidden');
+            }
 
+            renderGamePackages();
+            renderPaymentMethods();
+            switchView('game-detail');
+        };
+
+        function renderGamePackages() {
             const filteredPkgs = state.packages.filter(p => p.game === state.selectedGame);
             const pkgGrid = document.getElementById('packagesGrid');
+            
             pkgGrid.innerHTML = filteredPkgs.map(pkg => {
                 const isSelected = state.selectedPackage && state.selectedPackage.id === pkg.id;
                 return `
@@ -565,54 +520,54 @@
                     </button>
                 `;
             }).join('');
+            document.getElementById('checkoutTotalPrice').textContent = 'Rp 0';
+        }
 
+        function renderPaymentMethods() {
             const payGrid = document.getElementById('paymentMethodsGrid');
             payGrid.innerHTML = PAYMENT_METHODS.map(pm => {
                 const isSelected = state.selectedPayment === pm.id;
                 return `
                     <button type="button" onclick="selectPayment('${pm.id}')" class="p-3 rounded-2xl border text-left transition-all ${isSelected ? 'bg-brand-600/20 border-brand-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-xs">${pm.label}</span>
-                        </div>
+                        <div class="font-bold text-xs">${pm.label}</div>
                         <span class="text-[10px] text-brand-400">${pm.badge}</span>
                     </button>
                 `;
             }).join('');
-
             document.getElementById('payMethodLabel').textContent = state.selectedPayment;
-            document.getElementById('checkoutTotalPrice').textContent = state.selectedPackage ? formatRp(state.selectedPackage.price) : 'Rp 0';
-            applySettingsToUI();
         }
-
-        window.selectGame = function(gameName) {
-            state.selectedGame = gameName;
-            state.selectedPackage = null;
-            renderStorefront();
-        };
 
         window.selectPackage = function(pkgId) {
             state.selectedPackage = state.packages.find(p => p.id === pkgId) || null;
-            renderStorefront();
+            renderGamePackages();
+            document.getElementById('checkoutTotalPrice').textContent = state.selectedPackage ? formatRp(state.selectedPackage.price) : 'Rp 0';
         };
 
         window.selectPayment = function(pmId) {
             state.selectedPayment = pmId;
-            renderStorefront();
+            renderPaymentMethods();
         };
 
         window.copyPaymentNumber = function() {
-            const text = document.getElementById('payAccountNumber').textContent;
-            navigator.clipboard?.writeText(text);
+            navigator.clipboard?.writeText(document.getElementById('payAccountNumber').textContent);
             showToast('Nomor pembayaran disalin!');
         };
 
+        // Checkout & Kirim ke Telegram
         document.getElementById('submitOrderBtn').addEventListener('click', async () => {
             const gameUserId = document.getElementById('orderUserId').value.trim();
-            const gameZoneId = document.getElementById('orderZoneId').value.trim();
+            const lowerGame = state.selectedGame.toLowerCase();
+            let gameZoneId = '';
+            
+            if (lowerGame.includes('mobile legends') || lowerGame.includes('mlbb')) {
+                gameZoneId = document.getElementById('orderZoneId').value.trim();
+                if (!gameUserId || !gameZoneId) return showToast('User ID dan Server ID wajib diisi!', 'error');
+            } else {
+                if (!gameUserId) return showToast('User ID wajib diisi!', 'error');
+            }
+
             const nickname = document.getElementById('orderNickname').value.trim();
             const senderName = document.getElementById('orderSenderName').value.trim();
-
-            if (!gameUserId) return showToast('Masukkan User ID game terlebih dahulu!', 'error');
             if (!state.selectedPackage) return showToast('Pilih nominal paket top-up!', 'error');
             if (!senderName) return showToast('Masukkan nama pengirim transfer!', 'error');
 
@@ -635,27 +590,24 @@
 
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
-            btn.innerHTML = `<span>Mengirim ke Bot Telegram...</span>`;
+            btn.innerHTML = `<span>Mengirim Pesanan...</span>`;
 
             try {
                 await setDoc(doc(db, 'stores', storeAppId, 'orders', invoiceCode), orderData);
-
                 const localHistory = JSON.parse(localStorage.getItem('Kyro_my_orders') || '[]');
                 localHistory.unshift(invoiceCode);
                 localStorage.setItem('Kyro_my_orders', JSON.stringify(localHistory.slice(0, 10)));
 
                 await sendOrderToTelegramBot(orderData);
-
                 showToast('Order terkirim! Menunggu konfirmasi Admin.');
                 state.trackedInvoiceId = invoiceCode;
                 switchView('track');
                 renderLiveTrackedOrder(invoiceCode);
             } catch (err) {
-                console.error(err);
                 showToast('Gagal membuat pesanan: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Saya Sudah Bayar & Kirim Order</span>`;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"><span>Beli Sekarang & Kirim Order</span>`;
                 lucide.createIcons();
             }
         });
@@ -663,13 +615,9 @@
         async function sendOrderToTelegramBot(order) {
             const token = state.settings.botToken;
             const chatId = state.settings.chatId;
-            if (!token || !chatId) {
-                console.warn('Bot Token / Chat ID belum diatur di Panel Admin.');
-                return;
-            }
+            if (!token || !chatId) return;
 
             const fullGameId = order.gameZoneId ? `${order.gameUserId} (${order.gameZoneId})` : order.gameUserId;
-            // DIPERBAIKI: Menggunakan plain text untuk menghindari error 400 Bad Request akibat Markdown
             const text = 
                 `🔔 PESANAN TOP-UP BARU!\n` +
                 `----------------------------------\n` +
@@ -710,40 +658,29 @@
         function renderLiveTrackedOrder(invoiceCode) {
             const card = document.getElementById('liveOrderStatusCard');
             const order = state.orders.find(o => o.invoice === invoiceCode);
-            
             card.classList.remove('hidden');
             if (!order) {
-                card.innerHTML = `<p class="text-xs text-rose-400 text-center font-bold">Kode Invoice "${invoiceCode}" tidak ditemukan.</p>`;
+                card.innerHTML = `<p class="text-xs text-rose-400 text-center font-bold">Invoice "${invoiceCode}" tidak ditemukan.</p>`;
                 return;
             }
 
             const statusBadge = order.status === 'SUCCESS'
-                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold">✅ TRANSAKSI SUKSES</span>`
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold">✅ SUKSES</span>`
                 : order.status === 'REJECTED'
-                    ? `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-extrabold">❌ PESANAN DITOLAK</span>`
-                    : `<span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-extrabold animate-pulse">⏳ MENUNGGU KONFIRMASI ADMIN</span>`;
+                    ? `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-extrabold">❌ DITOLAK</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-extrabold animate-pulse">⏳ MENUNGGU KONFIRMASI</span>`;
 
             card.innerHTML = `
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-                    <div>
-                        <span class="text-[11px] text-slate-400 block">Kode Invoice</span>
-                        <span class="text-base font-extrabold font-mono text-white">${order.invoice}</span>
-                    </div>
+                <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                    <span class="font-mono text-white font-bold">${order.invoice}</span>
                     ${statusBadge}
                 </div>
-                <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="grid grid-cols-2 gap-2 text-xs">
                     <div><span class="text-slate-400 block">Game</span><strong class="text-white">${order.game}</strong></div>
                     <div><span class="text-slate-400 block">Item</span><strong class="text-white">${order.packageName}</strong></div>
-                    <div><span class="text-slate-400 block">User ID</span><strong class="text-white font-mono">${order.gameUserId} ${order.gameZoneId ? '('+order.gameZoneId+')' : ''}</strong></div>
-                    <div><span class="text-slate-400 block">Total Bayar</span><strong class="text-emerald-400">${formatRp(order.price)}</strong></div>
+                    <div><span class="text-slate-400 block">ID</span><strong class="text-white font-mono">${order.gameUserId} ${order.gameZoneId ? '('+order.gameZoneId+')':''}</strong></div>
+                    <div><span class="text-slate-400 block">Total</span><strong class="text-emerald-400">${formatRp(order.price)}</strong></div>
                 </div>
-                <p class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    ${order.status === 'SUCCESS' 
-                        ? '🎉 Mata uang game telah dikirim oleh Admin! Silakan cek akun game Anda.' 
-                        : order.status === 'REJECTED'
-                            ? '⚠️ Pesanan dibatalkan/dana belum masuk. Silakan hubungi Admin.'
-                            : 'Halaman ini terhubung langsung ke Bot Telegram Admin. Status akan otomatis berubah hijau begitu Admin menekan tombol Konfirmasi.'}
-                </p>
             `;
         }
 
@@ -751,179 +688,124 @@
             const container = document.getElementById('localRecentOrdersList');
             const codes = JSON.parse(localStorage.getItem('Kyro_my_orders') || '[]');
             const matched = codes.map(c => state.orders.find(o => o.invoice === c)).filter(Boolean);
-
             if (matched.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-500 py-3">Belum ada riwayat pesanan di browser ini.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-500 py-2">Belum ada riwayat pesanan.</p>`;
                 return;
             }
-
             container.innerHTML = matched.map(o => `
-                <div onclick="state.trackedInvoiceId='${o.invoice}'; renderLiveTrackedOrder('${o.invoice}')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-slate-800/40 px-2 rounded-xl">
-                    <div>
-                        <div class="text-xs font-bold text-white">${o.game} - ${o.packageName}</div>
-                        <div class="text-[11px] text-slate-400 font-mono">${o.invoice} • ${formatRp(o.price)}</div>
-                    </div>
-                    <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg ${o.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : o.status === 'REJECTED' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}">${o.status}</span>
+                <div onclick="state.trackedInvoiceId='${o.invoice}'; renderLiveTrackedOrder('${o.invoice}')" class="py-2.5 flex justify-between items-center cursor-pointer text-xs">
+                    <div><span class="font-bold text-white">${o.game} - ${o.packageName}</span><div class="text-[10px] text-slate-400">${o.invoice}</div></div>
+                    <span class="font-bold text-brand-400">${o.status}</span>
                 </div>
             `).join('');
         }
 
-        window.switchView = function(view) {
-            ['store', 'track', 'admin'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        window.switchView = function(viewName) {
+            ['store', 'game-detail', 'track', 'admin'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
             });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             lucide.createIcons();
         };
 
         window.openAdminGate = function() {
-            if (state.isAdminUnlocked) {
-                switchView('admin');
-            } else {
-                document.getElementById('adminPinModal').classList.remove('hidden');
-            }
+            if (state.isAdminUnlocked) switchView('admin');
+            else document.getElementById('adminPinModal').classList.remove('hidden');
         };
 
         window.verifyAdminPin = function() {
-            const input = document.getElementById('adminPinInput').value;
-            const correctPin = state.settings.adminPin || '123456';
-            if (input === correctPin) {
+            if (document.getElementById('adminPinInput').value === (state.settings.adminPin || '123456')) {
                 state.isAdminUnlocked = true;
                 document.getElementById('adminPinModal').classList.add('hidden');
-                document.getElementById('adminPinInput').value = '';
                 switchView('admin');
-                showToast('Selamat datang di Dashboard Admin!');
+                showToast('Login Admin Berhasil!');
             } else {
-                showToast('PIN Admin salah!', 'error');
+                showToast('PIN Salah!', 'error');
             }
         };
 
         window.switchAdminTab = function(tab) {
             ['orders', 'products', 'settings'].forEach(t => {
                 document.getElementById(`adminPanel-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`admTab-${t}`);
-                btn.className = t === tab 
-                    ? 'py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white' 
-                    : 'py-2.5 rounded-xl text-xs font-bold text-slate-400';
+                document.getElementById(`admTab-${t}`).className = t === tab ? 'py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white' : 'py-2.5 rounded-xl text-xs font-bold text-slate-400';
             });
         };
 
         function renderAdminOrders() {
             let rev = 0, prof = 0, pending = 0;
             state.orders.forEach(o => {
-                if (o.status === 'SUCCESS') {
-                    rev += Number(o.price) || 0;
-                    prof += Number(o.profit) || 0;
-                } else if (o.status === 'PENDING') {
-                    pending++;
-                }
+                if (o.status === 'SUCCESS') { rev += o.price; prof += o.profit; }
+                else if (o.status === 'PENDING') pending++;
             });
-
             document.getElementById('adminTotalRevenue').textContent = formatRp(rev);
             document.getElementById('adminTotalProfit').textContent = formatRp(prof);
             document.getElementById('adminPendingCount').textContent = pending;
 
             const list = document.getElementById('adminOrdersList');
             if (state.orders.length === 0) {
-                list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">Belum ada pesanan masuk.</div>`;
+                list.innerHTML = `<div class="text-center text-xs text-slate-400 p-6">Belum ada order.</div>`;
                 return;
             }
-
             list.innerHTML = state.orders.map(o => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono font-extrabold text-brand-400">${o.invoice}</span>
-                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${o.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : o.status === 'REJECTED' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}">${o.status}</span>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between text-xs font-mono font-bold text-brand-400">
+                        <span>${o.invoice}</span><span>${o.status}</span>
                     </div>
-                    <div class="text-xs space-y-1">
-                        <div class="font-bold text-white">${o.game} — ${o.packageName} (${formatRp(o.price)})</div>
-                        <div class="text-slate-400">ID Akun: <span class="text-white font-mono">${o.gameUserId} ${o.gameZoneId ? '('+o.gameZoneId+')' : ''}</span></div>
-                        <div class="text-slate-400">Pengirim: <span class="text-slate-200">${o.senderName} (${o.paymentMethod})</span></div>
-                    </div>
+                    <div class="text-xs text-white"><b>${o.game}</b> - ${o.packageName} (${formatRp(o.price)})</div>
+                    <div class="text-xs text-slate-400">ID: ${o.gameUserId} ${o.gameZoneId?'('+o.gameZoneId+')':''} | Pengirim: ${o.senderName}</div>
                     ${o.status === 'PENDING' ? `
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-                            <button type="button" onclick="adminUpdateOrderStatus('${o.invoice}', 'SUCCESS')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ Konfirmasi Sukses</button>
-                            <button type="button" onclick="adminUpdateOrderStatus('${o.invoice}', 'REJECTED')" class="py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 text-xs font-bold">❌ Tolak</button>
+                        <div class="grid grid-cols-2 gap-2 pt-2">
+                            <button onclick="updateStatus('${o.invoice}', 'SUCCESS')" class="py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Konfirmasi</button>
+                            <button onclick="updateStatus('${o.invoice}', 'REJECTED')" class="py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Tolak</button>
                         </div>
-                    ` : ''}
+                    `:''}
                 </div>
             `).join('');
         }
 
-        window.adminUpdateOrderStatus = async function(invoice, newStatus) {
-            try {
-                await updateDoc(doc(db, 'stores', storeAppId, 'orders', invoice), { status: newStatus });
-                showToast(`Status ${invoice} diubah menjadi ${newStatus}`);
-            } catch (err) {
-                showToast('Gagal mengubah status: ' + err.message, 'error');
-            }
+        window.updateStatus = async function(invoice, status) {
+            await updateDoc(doc(db, 'stores', storeAppId, 'orders', invoice), { status });
+            showToast(`Status ${invoice} diubah menjadi ${status}`);
         };
 
-        window.openAddPackageModal = function() {
-            document.getElementById('addPackageModal').classList.remove('hidden');
-        };
-
+        window.openAddPackageModal = function() { document.getElementById('addPackageModal').classList.remove('hidden'); };
         document.getElementById('addPackageForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const data = {
+            await addDoc(collection(db, 'stores', storeAppId, 'packages'), {
                 game: document.getElementById('pkgGameName').value.trim(),
                 name: document.getElementById('pkgItemName').value.trim(),
                 cost: Number(document.getElementById('pkgCostPrice').value),
                 price: Number(document.getElementById('pkgSellPrice').value),
                 active: true
-            };
+            });
             document.getElementById('addPackageModal').classList.add('hidden');
-            try {
-                await addDoc(collection(db, 'stores', storeAppId, 'packages'), data);
-                showToast('Paket berhasil ditambahkan ke katalog!');
-                e.target.reset();
-            } catch (err) {
-                showToast('Gagal menambah paket: ' + err.message, 'error');
-            }
+            showToast('Paket berhasil ditambah!');
+            e.target.reset();
         });
 
         function renderAdminPackages() {
-            const list = document.getElementById('adminPackagesList');
-            list.innerHTML = state.packages.map(p => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs font-bold text-white">${p.game} — ${p.name}</div>
-                        <div class="text-[11px] text-slate-400">Modal: ${formatRp(p.cost)} • Jual: <span class="text-emerald-400 font-bold">${formatRp(p.price)}</span></div>
-                    </div>
-                    ${!p.id.startsWith('def-') ? `
-                        <button type="button" onclick="deletePackage('${p.id}')" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    ` : `<span class="text-[10px] text-slate-500">Default</span>`}
+            document.getElementById('adminPackagesList').innerHTML = state.packages.map(p => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex justify-between items-center text-xs">
+                    <div><b class="text-white">${p.game} - ${p.name}</b><div class="text-[10px] text-slate-400">Jual: ${formatRp(p.price)}</div></div>
+                    ${!p.id.startsWith('def-') ? `<button onclick="deletePkg('${p.id}')" class="text-rose-400 text-xs font-bold">Hapus</button>` : '<span class="text-[10px] text-slate-500">Default</span>'}
                 </div>
             `).join('');
-            lucide.createIcons();
         }
-
-        window.deletePackage = async function(id) {
-            await deleteDoc(doc(db, 'stores', storeAppId, 'packages', id));
-            showToast('Paket dihapus.');
-        };
+        window.deletePkg = async function(id) { await deleteDoc(doc(db, 'stores', storeAppId, 'packages', id)); showToast('Paket dihapus.'); };
 
         document.getElementById('storeSettingsForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const newSettings = {
+            await setDoc(doc(db, 'stores', storeAppId, 'config', 'main'), {
                 botToken: document.getElementById('cfgBotToken').value.trim(),
                 chatId: document.getElementById('cfgChatId').value.trim(),
-                storeName: document.getElementById('cfgStoreName').value.trim() || 'Kyro TopUp',
+                storeName: document.getElementById('cfgStoreName').value.trim(),
                 payInfo: document.getElementById('cfgPayInfo').value.trim(),
-                qrisUrl: document.getElementById('cfgQrisUrl').value.trim(),
                 adminPin: document.getElementById('cfgAdminPin').value.trim() || '123456'
-            };
-            try {
-                await setDoc(doc(db, 'stores', storeAppId, 'config', 'main'), newSettings, { merge: true });
-                showToast('Pengaturan Bot Telegram & Store tersimpan!');
-            } catch (err) {
-                showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
-            }
+            }, { merge: true });
+            showToast('Pengaturan tersimpan!');
         });
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
-```[cite: 2]
