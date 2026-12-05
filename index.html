@@ -714,39 +714,17 @@
         });
 
         async function sendOrderToTelegramBot(order) {
-            const token = state.settings.botToken;
-            const chatId = state.settings.chatId;
-            if (!token || !chatId) return;
+            const workerUrl = "https://kyro-bot.stampan0211.workers.dev"; // URL Cloudflare Worker Anda
 
-            const fullGameId = order.gameZoneId ? `${order.gameUserId} (${order.gameZoneId})` : order.gameUserId;
-            const text = 
-                `🔔 PESANAN TOP-UP BARU!\n` +
-                `----------------------------------\n` +
-                `🧾 Invoice: ${order.invoice}\n` +
-                `🎮 Game: ${order.game}\n` +
-                `💎 Item: ${order.packageName}\n` +
-                `🆔 ID Akun: ${fullGameId}\n` +
-                (order.nickname ? `👤 Nickname: ${order.nickname}\n` : '') +
-                `💰 Total Bayar: ${formatRp(order.price)}\n` +
-                `💳 Metode: ${order.paymentMethod}\n` +
-                `🏦 Pengirim: ${order.senderName}\n` +
-                `----------------------------------\n` +
-                `Cek dana masuk, kirim item, lalu tekan tombol konfirmasi di bawah:`;
-
-            await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: chatId,
-                    text: text,
-                    reply_markup: {
-                        inline_keyboard: [[
-                            { text: '✅ Konfirmasi & Selesai', callback_data: `CONFIRM_${order.invoice}` },
-                            { text: '❌ Tolak Order', callback_data: `REJECT_${order.invoice}` }
-                        ]]
-                    }
-                })
-            });
+            try {
+                await fetch(workerUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderData: order })
+                });
+            } catch (err) {
+                console.error("Gagal mengirim via Worker:", err);
+            }
         }
 
         window.searchInvoice = function() {
