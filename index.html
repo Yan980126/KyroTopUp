@@ -672,7 +672,14 @@
             if (!state.selectedPackage) return showToast('Pilih nominal paket top-up!', 'error');
             if (!senderName) return showToast('Masukkan nama pengirim transfer!', 'error');
 
-            const invoiceCode = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+            // 1. Buat 3 kode unik acak (huruf & angka, misal: K8A)
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+             // 2. Hitung urutan pelanggan berdasarkan total order di database + 1, lalu format jadi 3 digit (001, 002, dst)
+            const orderNumber = String(state.orders.length + 1).padStart(3, '0');
+
+             // 3. Gabungkan menjadi format akhir: INV-[3 KODE UNIK][3 DIGIT URUTAN]
+            const invoiceCode = `INV-KYR0${orderNumber}`;
             const orderData = {
                 invoice: invoiceCode,
                 game: state.selectedGame,
