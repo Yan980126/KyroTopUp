@@ -50,7 +50,7 @@
         .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col relative pb-16">
 
     <!-- Toast Notification -->
     <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
@@ -96,9 +96,9 @@
 
         <!-- ========== VIEW 1: PILIH GAME (KATALOG UTAMA) ========== -->
         <section id="view-store" class="space-y-6 animate-fade-in">
-            <!-- Banner Promo -->
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20">
-                <div class="relative z-10 max-w-md">
+            <!-- Banner Promo Dinamis -->
+            <div id="promoBannerContainer" class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20">
+                <div id="promoBannerContent" class="relative z-10 max-w-md">
                     <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-2">Fast Response 24/7</span>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Top Up Mata Uang Game Murah & Kilat!</h2>
                     <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game favoritmu di bawah ini untuk mulai melakukan top-up secara instan.</p>
@@ -123,8 +123,8 @@
 
             <!-- Header Info Game Terpilih -->
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400 text-xl font-black shrink-0" id="selectedGameInitial">
-                    ML
+                <div id="selectedGameIconContainer" class="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400 text-xl font-black shrink-0 overflow-hidden">
+                    <span id="selectedGameInitial">ML</span>
                 </div>
                 <div>
                     <h2 id="activeGameTitle" class="text-lg font-extrabold text-white">Mobile Legends</h2>
@@ -132,7 +132,7 @@
                 </div>
             </div>
 
-            <!-- LANGKAH 1: MASUKKAN DATA AKUN (Server ID otomatis muncul jika butuh) -->
+            <!-- LANGKAH 1: MASUKKAN DATA AKUN -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <div class="flex items-center gap-2.5">
                     <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">1</span>
@@ -232,7 +232,7 @@
                     <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
                         <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i> Dashboard Admin
                     </h2>
-                    <p class="text-xs text-slate-400">Kelola order masuk & paket game</p>
+                    <p class="text-xs text-slate-400">Kelola order masuk, paket game, gambar & CS</p>
                 </div>
                 <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">Lihat Toko</button>
             </div>
@@ -254,30 +254,31 @@
 
             <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-2xl border border-slate-800">
                 <button type="button" onclick="switchAdminTab('orders')" id="admTab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Antrean</button>
-                <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket</button>
-                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot</button>
+                <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket & Game</button>
+                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot, Banner & CS</button>
             </div>
 
             <div id="adminPanel-orders" class="space-y-3"><div id="adminOrdersList" class="space-y-3"></div></div>
             <div id="adminPanel-products" class="hidden space-y-4">
                 <div class="flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-400">Daftar Paket Game</span>
-                    <button type="button" onclick="openAddPackageModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Tambah</button>
+                    <span class="text-xs font-bold text-slate-400">Daftar Paket & Game</span>
+                    <button type="button" onclick="openAddPackageModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Tambah Paket</button>
                 </div>
                 <div id="adminPackagesList" class="space-y-2.5"></div>
             </div>
             <div id="adminPanel-settings" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <form id="storeSettingsForm" class="space-y-4">
-                    <h4 class="text-xs font-extrabold text-brand-400">Koneksi Telegram</h4>
+                    <h4 class="text-xs font-extrabold text-brand-400">1. Koneksi Telegram</h4>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Bot Token</label>
                         <input type="text" id="cfgBotToken" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Chat ID</label>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Chat ID Admin</label>
                         <input type="text" id="cfgChatId" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
                     </div>
-                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">Info Toko</h4>
+
+                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">2. Informasi Toko & Banner Dashboard</h4>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Toko</label>
                         <input type="text" id="cfgStoreName" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
@@ -287,14 +288,54 @@
                         <input type="text" id="cfgPayInfo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">URL Banner Promosi Dashboard (Kosongkan jika ingin default)</label>
+                        <input type="url" id="cfgBannerUrl" placeholder="https://... (Link gambar banner)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+
+                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">3. Kontak Customer Service (CS)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">No. WhatsApp CS</label>
+                            <input type="text" id="cfgWaNumber" placeholder="62812xxxx" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Username Telegram</label>
+                            <input type="text" id="cfgTgUser" placeholder="username_tg" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Username Instagram</label>
+                            <input type="text" id="cfgIgUser" placeholder="username_ig" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">PIN Admin</label>
                         <input type="password" id="cfgAdminPin" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs">Simpan</button>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs">Simpan Pengaturan</button>
                 </form>
             </div>
         </section>
     </main>
+
+    <!-- ==================== FLOATING CS WIDGET ==================== -->
+    <div id="csFloatingWidget" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2">
+        <div id="csMenuPopup" class="hidden flex flex-col gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-2xl shadow-2xl animate-fade-in w-44">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center border-b border-slate-800 pb-1">Butuh Bantuan?</span>
+            <a id="csWaLink" href="#" target="_blank" class="flex items-center gap-2 p-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs font-bold transition-all">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp CS
+            </a>
+            <a id="csTgLink" href="#" target="_blank" class="flex items-center gap-2 p-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 text-xs font-bold transition-all">
+                <i data-lucide="send" class="w-4 h-4"></i> Telegram CS
+            </a>
+            <a id="csIgLink" href="#" target="_blank" class="flex items-center gap-2 p-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/30 text-pink-400 text-xs font-bold transition-all">
+                <i data-lucide="instagram" class="w-4 h-4"></i> Instagram CS
+            </a>
+        </div>
+        <button type="button" onclick="toggleCsMenu()" class="w-12 h-12 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-xl shadow-brand-500/30 hover:scale-105 active:scale-95 transition-all ml-auto">
+            <i data-lucide="headphones" class="w-6 h-6"></i>
+        </button>
+    </div>
 
     <!-- MODAL PIN ADMIN -->
     <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -308,21 +349,37 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH PAKET -->
+    <!-- MODAL TAMBAH PAKET & GAME -->
     <div id="addPackageModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-base text-white">Tambah Paket Game</h3>
+                <h3 class="font-extrabold text-base text-white">Tambah Paket & Game</h3>
                 <button type="button" onclick="document.getElementById('addPackageModal').classList.add('hidden')" class="text-slate-400">✕</button>
             </div>
             <form id="addPackageForm" class="space-y-3">
-                <input type="text" id="pkgGameName" required placeholder="Nama Game" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                <input type="text" id="pkgItemName" required placeholder="Nama Item (contoh: 86 Diamonds)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                <div class="grid grid-cols-2 gap-2">
-                    <input type="number" id="pkgCostPrice" required placeholder="Harga Modal" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                    <input type="number" id="pkgSellPrice" required placeholder="Harga Jual" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Game</label>
+                    <input type="text" id="pkgGameName" required placeholder="Mobile Legends / Free Fire" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs">Simpan</button>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">URL Gambar / Logo Game (Opsional)</label>
+                    <input type="url" id="pkgGameImage" placeholder="https://... (Link gambar logo game)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Paket Item</label>
+                    <input type="text" id="pkgItemName" required placeholder="86 Diamonds / Weekly Pass" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Modal (Rp)</label>
+                        <input type="number" id="pkgCostPrice" required placeholder="18000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Harga Jual (Rp)</label>
+                        <input type="number" id="pkgSellPrice" required placeholder="21000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs">Simpan Paket</button>
             </form>
         </div>
     </div>
@@ -348,13 +405,13 @@
         let currentUser = null;
 
         const DEFAULT_PACKAGES = [
-            { id: 'def-1', game: 'Mobile Legends', name: '86 Diamonds', cost: 18500, price: 21000, active: true },
-            { id: 'def-2', game: 'Mobile Legends', name: '172 Diamonds', cost: 37000, price: 41500, active: true },
-            { id: 'def-3', game: 'Mobile Legends', name: 'Weekly Diamond Pass', cost: 24000, price: 27500, active: true },
-            { id: 'def-4', game: 'Free Fire', name: '140 Diamonds', cost: 17500, price: 20000, active: true },
-            { id: 'def-5', game: 'Free Fire', name: '355 Diamonds', cost: 43000, price: 48000, active: true },
-            { id: 'def-6', game: 'Roblox', name: '400 Robux', cost: 58000, price: 65000, active: true },
-            { id: 'def-7', game: 'PUBG Mobile', name: '60 UC', cost: 13000, price: 15000, active: true }
+            { id: 'def-1', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: '86 Diamonds', cost: 18500, price: 21000, active: true },
+            { id: 'def-2', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: '172 Diamonds', cost: 37000, price: 41500, active: true },
+            { id: 'def-3', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: 'Weekly Diamond Pass', cost: 24000, price: 27500, active: true },
+            { id: 'def-4', game: 'Free Fire', imageUrl: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=500&auto=format&fit=crop&q=60', name: '140 Diamonds', cost: 17500, price: 20000, active: true },
+            { id: 'def-5', game: 'Free Fire', imageUrl: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=500&auto=format&fit=crop&q=60', name: '355 Diamonds', cost: 43000, price: 48000, active: true },
+            { id: 'def-6', game: 'Roblox', imageUrl: 'https://images.unsplash.com/photo-1612287233002-b1d48d0cfa5c?w=500&auto=format&fit=crop&q=60', name: '400 Robux', cost: 58000, price: 65000, active: true },
+            { id: 'def-7', game: 'PUBG Mobile', imageUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=500&auto=format&fit=crop&q=60', name: '60 UC', cost: 13000, price: 15000, active: true }
         ];
 
         const PAYMENT_METHODS = [
@@ -373,10 +430,14 @@
             trackedInvoiceId: null,
             isAdminUnlocked: false,
             settings: {
-                botToken: 'AAH81ouuR3ozzjwuh8JKDo8_2EcHMPTWg3A',
+                botToken: '9228840204:AAH81ouuR3ozzjwuh8JKDo8_2EcHMPTWg3A',
                 chatId: '9228840204',
                 storeName: 'KyroTopUp',
                 payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro)',
+                bannerUrl: '',
+                waNumber: '6289517154561',
+                tgUsername: 'kyrotopup',
+                igUsername: 'kyrotopup',
                 adminPin: '123456'
             }
         };
@@ -451,32 +512,76 @@
 
         function applySettingsToUI() {
             const storeTitleEl = document.getElementById('storeBrandTitle');
-            if (storeTitleEl) storeTitleEl.textContent = state.settings.storeName || 'Kyro TopUp';
+            if (storeTitleEl) storeTitleEl.textContent = state.settings.storeName || 'KyroTopUp';
             const payAccEl = document.getElementById('payAccountNumber');
             if (payAccEl) payAccEl.textContent = state.settings.payInfo || 'Hubungi Admin';
 
+            // Set Banner Promosi Dashboard
+            const bannerContainer = document.getElementById('promoBannerContainer');
+            if (state.settings.bannerUrl) {
+                bannerContainer.className = "relative overflow-hidden rounded-3xl h-44 sm:h-52 shadow-xl";
+                bannerContainer.innerHTML = `<img src="${state.settings.bannerUrl}" alt="Promo Banner" class="w-full h-full object-cover">`;
+            } else {
+                bannerContainer.className = "relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20";
+                bannerContainer.innerHTML = `
+                    <div class="relative z-10 max-w-md">
+                        <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-2">Fast Response 24/7</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Top Up Mata Uang Game Murah & Kilat!</h2>
+                        <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game favoritmu di bawah ini untuk mulai melakukan top-up secara instan.</p>
+                    </div>
+                    <i data-lucide="sparkles" class="w-28 h-28 text-white/10 absolute -right-4 -bottom-4"></i>
+                `;
+            }
+
+            // Set CS Links
+            document.getElementById('csWaLink').href = `https://wa.me/${state.settings.waNumber || '6289517154561'}`;
+            document.getElementById('csTgLink').href = `https://t.me/${state.settings.tgUsername || 'kyrotopup'}`;
+            document.getElementById('csIgLink').href = `https://instagram.com/${state.settings.igUsername || 'kyrotopup'}`;
+
+            // Admin form values
             document.getElementById('cfgBotToken').value = state.settings.botToken || '';
             document.getElementById('cfgChatId').value = state.settings.chatId || '';
             document.getElementById('cfgStoreName').value = state.settings.storeName || '';
             document.getElementById('cfgPayInfo').value = state.settings.payInfo || '';
+            document.getElementById('cfgBannerUrl').value = state.settings.bannerUrl || '';
+            document.getElementById('cfgWaNumber').value = state.settings.waNumber || '';
+            document.getElementById('cfgTgUser').value = state.settings.tgUsername || '';
+            document.getElementById('cfgIgUser').value = state.settings.igUsername || '';
             document.getElementById('cfgAdminPin').value = state.settings.adminPin || '123456';
+            
+            lucide.createIcons();
         }
 
-        // Render Katalog Game di Beranda ala Sipshop
+        window.toggleCsMenu = function() {
+            const menu = document.getElementById('csMenuPopup');
+            menu.classList.toggle('hidden');
+        };
+
+        // Render Katalog Game dengan Gambar
         function renderGameCatalog() {
-            const games = [...new Set(state.packages.map(p => p.game))];
+            const gamesMap = {};
+            state.packages.forEach(p => {
+                if (!gamesMap[p.game]) {
+                    gamesMap[p.game] = {
+                        name: p.game,
+                        image: p.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60'
+                    };
+                }
+            });
+
             const grid = document.getElementById('gameCatalogGrid');
+            const games = Object.values(gamesMap);
             
             grid.innerHTML = games.map(game => {
-                const initial = game.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
                 return `
-                    <div onclick="openGameDetail('${game}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl p-4 flex flex-col items-center text-center gap-3 cursor-pointer transition-all hover:scale-[1.02] shadow-lg group">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:rotate-3 transition-transform">
-                            ${initial}
+                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
+                        <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
+                            <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
                         </div>
-                        <div>
-                            <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors">${game}</h4>
-                            <span class="text-[10px] text-slate-400">Instan 24 Jam</span>
+                        <div class="p-3.5 flex flex-col items-center text-center">
+                            <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
+                            <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
                         </div>
                     </div>
                 `;
@@ -489,8 +594,12 @@
             state.selectedPackage = null;
             
             document.getElementById('activeGameTitle').textContent = gameName;
-            document.getElementById('selectedGameInitial').textContent = gameName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
             
+            // Cari gambar game terpilih
+            const samplePkg = state.packages.find(p => p.game === gameName);
+            const gameImg = samplePkg?.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60';
+            document.getElementById('selectedGameIconContainer').innerHTML = `<img src="${gameImg}" class="w-full h-full object-cover">`;
+
             // Logika cek apakah game butuh Zone/Server ID (misal: Mobile Legends)
             const serverWrapper = document.getElementById('serverInputWrapper');
             const lowerGame = gameName.toLowerCase();
@@ -498,7 +607,6 @@
                 serverWrapper.classList.remove('hidden');
                 document.getElementById('serverInputLabel').innerHTML = 'Zone / Server ID <span class="text-rose-400">*</span>';
             } else {
-                // Sembunyikan field server jika game seperti Free Fire / Roblox / PUBG yang tidak butuh server id
                 serverWrapper.classList.add('hidden');
             }
 
@@ -607,7 +715,7 @@
                 showToast('Gagal membuat pesanan: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"><span>Beli Sekarang & Kirim Order</span>`;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Beli Sekarang & Kirim Order</span>`;
                 lucide.createIcons();
             }
         });
@@ -773,20 +881,24 @@
             e.preventDefault();
             await addDoc(collection(db, 'stores', storeAppId, 'packages'), {
                 game: document.getElementById('pkgGameName').value.trim(),
+                imageUrl: document.getElementById('pkgGameImage').value.trim(),
                 name: document.getElementById('pkgItemName').value.trim(),
                 cost: Number(document.getElementById('pkgCostPrice').value),
                 price: Number(document.getElementById('pkgSellPrice').value),
                 active: true
             });
             document.getElementById('addPackageModal').classList.add('hidden');
-            showToast('Paket berhasil ditambah!');
+            showToast('Paket & Game berhasil ditambah!');
             e.target.reset();
         });
 
         function renderAdminPackages() {
             document.getElementById('adminPackagesList').innerHTML = state.packages.map(p => `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex justify-between items-center text-xs">
-                    <div><b class="text-white">${p.game} - ${p.name}</b><div class="text-[10px] text-slate-400">Jual: ${formatRp(p.price)}</div></div>
+                    <div>
+                        <b class="text-white">${p.game} - ${p.name}</b>
+                        <div class="text-[10px] text-slate-400">Jual: ${formatRp(p.price)}</div>
+                    </div>
                     ${!p.id.startsWith('def-') ? `<button onclick="deletePkg('${p.id}')" class="text-rose-400 text-xs font-bold">Hapus</button>` : '<span class="text-[10px] text-slate-500">Default</span>'}
                 </div>
             `).join('');
@@ -800,6 +912,10 @@
                 chatId: document.getElementById('cfgChatId').value.trim(),
                 storeName: document.getElementById('cfgStoreName').value.trim(),
                 payInfo: document.getElementById('cfgPayInfo').value.trim(),
+                bannerUrl: document.getElementById('cfgBannerUrl').value.trim(),
+                waNumber: document.getElementById('cfgWaNumber').value.trim(),
+                tgUsername: document.getElementById('cfgTgUser').value.trim(),
+                igUsername: document.getElementById('cfgIgUser').value.trim(),
                 adminPin: document.getElementById('cfgAdminPin').value.trim() || '123456'
             }, { merge: true });
             showToast('Pengaturan tersimpan!');
