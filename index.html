@@ -98,7 +98,7 @@
         <section id="view-store" class="space-y-6 animate-fade-in">
             <!-- Banner Promo Dinamis -->
             <div id="promoBannerContainer" class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-5 sm:p-6 shadow-xl shadow-brand-600/20">
-                <div id="promoBannerContent" class="relative z-10 max-w-md">
+                <div class="relative z-10 max-w-md">
                     <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider mb-2">Fast Response 24/7</span>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">Top Up Mata Uang Game Murah & Kilat!</h2>
                     <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Pilih game favoritmu di bawah ini untuk mulai melakukan top-up secara instan.</p>
@@ -165,7 +165,7 @@
                 </div>
             </div>
 
-            <!-- LANGKAH 3: METODE PEMBAYARAN & CHECKOUT -->
+            <!-- LANGKAH 3: PILIH METODE PEMBAYARAN (Nomor rekening disembunyikan sampai tombol order ditekan) -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <div class="flex items-center gap-2.5">
                     <span class="w-7 h-7 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">3</span>
@@ -176,15 +176,9 @@
                     <!-- Diisi via JS -->
                 </div>
 
-                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-slate-400">Tujuan Pembayaran:</span>
-                        <span id="payMethodLabel" class="text-xs font-extrabold text-brand-400">QRIS / E-Wallet</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
-                        <code id="payAccountNumber" class="text-sm font-extrabold text-white tracking-wide">0895-1715-4561 (a.n Kyro)</code>
-                        <button type="button" onclick="copyPaymentNumber()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Salin</button>
-                    </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/80 flex items-center gap-2.5 text-xs text-slate-400">
+                    <i data-lucide="info" class="w-4 h-4 text-brand-400 shrink-0"></i>
+                    <span>Nomor rekening / QRIS pembayaran akan muncul setelah Anda menekan tombol <b>Order Sekarang</b> di bawah.</span>
                 </div>
 
                 <div>
@@ -198,27 +192,33 @@
                         <span id="checkoutTotalPrice" class="text-2xl font-extrabold text-emerald-400">Rp 0</span>
                     </div>
                     <button type="button" id="submitOrderBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 active:scale-95 transition-all">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Beli Sekarang & Kirim Order</span>
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Order Sekarang</span>
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- ========== VIEW 3: LACAK PESANAN ========== -->
+        <!-- ========== VIEW 3: SLIDE PEMBAYARAN & LACAK STATUS PESANAN ========== -->
         <section id="view-track" class="hidden space-y-5 animate-fade-in">
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-lg font-extrabold text-white">Lacak Status Pesanan</h2>
-                    <p class="text-xs text-slate-400">Status diperbarui otomatis saat Admin klik Konfirmasi di Telegram</p>
+                    <h2 class="text-lg font-extrabold text-white">Instruksi Bayar & Status Order</h2>
+                    <p class="text-xs text-slate-400">Lakukan pembayaran sesuai rincian invoice di bawah ini</p>
                 </div>
-                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-brand-400">Kembali</button>
+                <button type="button" onclick="switchView('store')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-brand-400">+ Order Baru</button>
             </div>
+
+            <!-- Kartu Detail Pembayaran & Status Live (Muncul otomatis setelah Order) -->
+            <div id="liveOrderStatusCard" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl"></div>
+
+            <!-- Input Cari Invoice -->
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex gap-2">
-                <input type="text" id="trackInvoiceInput" placeholder="Masukkan Kode Invoice (contoh: INV-12345)" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white uppercase font-mono focus:outline-none">
+                <input type="text" id="trackInvoiceInput" placeholder="Cari Kode Invoice lain (contoh: INV-123456)" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-800 text-sm text-white uppercase font-mono focus:outline-none">
                 <button type="button" onclick="searchInvoice()" class="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Lacak</button>
             </div>
-            <div id="liveOrderStatusCard" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4"></div>
+
+            <!-- Riwayat Pesanan di Browser -->
             <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pesanan Terakhir di HP Ini</h3>
                 <div id="localRecentOrdersList" class="divide-y divide-slate-800"></div>
@@ -255,7 +255,7 @@
             <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-2xl border border-slate-800">
                 <button type="button" onclick="switchAdminTab('orders')" id="admTab-orders" class="py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Antrean</button>
                 <button type="button" onclick="switchAdminTab('products')" id="admTab-products" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Paket & Game</button>
-                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot, Banner & CS</button>
+                <button type="button" onclick="switchAdminTab('settings')" id="admTab-settings" class="py-2.5 rounded-xl text-xs font-bold text-slate-400">Bot, Bayar & CS</button>
             </div>
 
             <div id="adminPanel-orders" class="space-y-3"><div id="adminOrdersList" class="space-y-3"></div></div>
@@ -278,14 +278,18 @@
                         <input type="text" id="cfgChatId" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white">
                     </div>
 
-                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">2. Informasi Toko & Banner Dashboard</h4>
+                    <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">2. Informasi Toko, Pembayaran & Banner</h4>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Toko</label>
                         <input type="text" id="cfgStoreName" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Info Pembayaran</label>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Nomor Rekening / E-Wallet Tujuan</label>
                         <input type="text" id="cfgPayInfo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">URL Gambar QRIS (Opsional)</label>
+                        <input type="url" id="cfgQrisUrl" placeholder="https://... (Link gambar kode QRIS)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 mb-1">URL Banner Promosi Dashboard (Kosongkan jika ingin default)</label>
@@ -434,6 +438,7 @@
                 chatId: '9228840204',
                 storeName: 'KyroTopUp',
                 payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro)',
+                qrisUrl: '',
                 bannerUrl: '',
                 waNumber: '6289517154561',
                 tgUsername: 'kyrotopup',
@@ -484,6 +489,7 @@
             onSnapshot(doc(db, 'stores', storeAppId, 'config', 'main'), (snap) => {
                 if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
                 applySettingsToUI();
+                if (state.trackedInvoiceId) renderLiveTrackedOrder(state.trackedInvoiceId);
             });
 
             onSnapshot(collection(db, 'stores', storeAppId, 'packages'), (snap) => {
@@ -513,10 +519,7 @@
         function applySettingsToUI() {
             const storeTitleEl = document.getElementById('storeBrandTitle');
             if (storeTitleEl) storeTitleEl.textContent = state.settings.storeName || 'KyroTopUp';
-            const payAccEl = document.getElementById('payAccountNumber');
-            if (payAccEl) payAccEl.textContent = state.settings.payInfo || 'Hubungi Admin';
 
-            // Set Banner Promosi Dashboard
             const bannerContainer = document.getElementById('promoBannerContainer');
             if (state.settings.bannerUrl) {
                 bannerContainer.className = "relative overflow-hidden rounded-3xl h-44 sm:h-52 shadow-xl";
@@ -533,16 +536,15 @@
                 `;
             }
 
-            // Set CS Links
             document.getElementById('csWaLink').href = `https://wa.me/${state.settings.waNumber || '6289517154561'}`;
             document.getElementById('csTgLink').href = `https://t.me/${state.settings.tgUsername || 'kyrotopup'}`;
             document.getElementById('csIgLink').href = `https://instagram.com/${state.settings.igUsername || 'kyrotopup'}`;
 
-            // Admin form values
             document.getElementById('cfgBotToken').value = state.settings.botToken || '';
             document.getElementById('cfgChatId').value = state.settings.chatId || '';
             document.getElementById('cfgStoreName').value = state.settings.storeName || '';
             document.getElementById('cfgPayInfo').value = state.settings.payInfo || '';
+            document.getElementById('cfgQrisUrl').value = state.settings.qrisUrl || '';
             document.getElementById('cfgBannerUrl').value = state.settings.bannerUrl || '';
             document.getElementById('cfgWaNumber').value = state.settings.waNumber || '';
             document.getElementById('cfgTgUser').value = state.settings.tgUsername || '';
@@ -553,11 +555,9 @@
         }
 
         window.toggleCsMenu = function() {
-            const menu = document.getElementById('csMenuPopup');
-            menu.classList.toggle('hidden');
+            document.getElementById('csMenuPopup').classList.toggle('hidden');
         };
 
-        // Render Katalog Game dengan Gambar
         function renderGameCatalog() {
             const gamesMap = {};
             state.packages.forEach(p => {
@@ -572,35 +572,30 @@
             const grid = document.getElementById('gameCatalogGrid');
             const games = Object.values(gamesMap);
             
-            grid.innerHTML = games.map(game => {
-                return `
-                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
-                        <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
-                            <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-                        </div>
-                        <div class="p-3.5 flex flex-col items-center text-center">
-                            <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
-                            <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
-                        </div>
+            grid.innerHTML = games.map(game => `
+                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
+                    <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
+                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
                     </div>
-                `;
-            }).join('');
+                    <div class="p-3.5 flex flex-col items-center text-center">
+                        <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
+                        <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        // Buka Overlay Detail Game
         window.openGameDetail = function(gameName) {
             state.selectedGame = gameName;
             state.selectedPackage = null;
             
             document.getElementById('activeGameTitle').textContent = gameName;
             
-            // Cari gambar game terpilih
             const samplePkg = state.packages.find(p => p.game === gameName);
             const gameImg = samplePkg?.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60';
             document.getElementById('selectedGameIconContainer').innerHTML = `<img src="${gameImg}" class="w-full h-full object-cover">`;
 
-            // Logika cek apakah game butuh Zone/Server ID (misal: Mobile Legends)
             const serverWrapper = document.getElementById('serverInputWrapper');
             const lowerGame = gameName.toLowerCase();
             if (lowerGame.includes('mobile legends') || lowerGame.includes('mlbb')) {
@@ -628,7 +623,7 @@
                     </button>
                 `;
             }).join('');
-            document.getElementById('checkoutTotalPrice').textContent = 'Rp 0';
+            document.getElementById('checkoutTotalPrice').textContent = state.selectedPackage ? formatRp(state.selectedPackage.price) : 'Rp 0';
         }
 
         function renderPaymentMethods() {
@@ -642,13 +637,11 @@
                     </button>
                 `;
             }).join('');
-            document.getElementById('payMethodLabel').textContent = state.selectedPayment;
         }
 
         window.selectPackage = function(pkgId) {
             state.selectedPackage = state.packages.find(p => p.id === pkgId) || null;
             renderGamePackages();
-            document.getElementById('checkoutTotalPrice').textContent = state.selectedPackage ? formatRp(state.selectedPackage.price) : 'Rp 0';
         };
 
         window.selectPayment = function(pmId) {
@@ -656,12 +649,12 @@
             renderPaymentMethods();
         };
 
-        window.copyPaymentNumber = function() {
-            navigator.clipboard?.writeText(document.getElementById('payAccountNumber').textContent);
-            showToast('Nomor pembayaran disalin!');
+        window.copyText = function(text) {
+            navigator.clipboard?.writeText(text);
+            showToast('Berhasil disalin ke clipboard!');
         };
 
-        // Checkout & Kirim ke Telegram
+        // Checkout -> Kirim Order -> Pindah ke Slide Pembayaran
         document.getElementById('submitOrderBtn').addEventListener('click', async () => {
             const gameUserId = document.getElementById('orderUserId').value.trim();
             const lowerGame = state.selectedGame.toLowerCase();
@@ -698,7 +691,7 @@
 
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
-            btn.innerHTML = `<span>Mengirim Pesanan...</span>`;
+            btn.innerHTML = `<span>Membuat Tagihan...</span>`;
 
             try {
                 await setDoc(doc(db, 'stores', storeAppId, 'orders', invoiceCode), orderData);
@@ -707,7 +700,7 @@
                 localStorage.setItem('Kyro_my_orders', JSON.stringify(localHistory.slice(0, 10)));
 
                 await sendOrderToTelegramBot(orderData);
-                showToast('Order terkirim! Menunggu konfirmasi Admin.');
+                showToast('Pesanan dibuat! Silakan selesaikan pembayaran.');
                 state.trackedInvoiceId = invoiceCode;
                 switchView('track');
                 renderLiveTrackedOrder(invoiceCode);
@@ -715,7 +708,7 @@
                 showToast('Gagal membuat pesanan: ' + err.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Beli Sekarang & Kirim Order</span>`;
+                btn.innerHTML = `<i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Order Sekarang</span>`;
                 lucide.createIcons();
             }
         });
@@ -763,6 +756,7 @@
             renderLiveTrackedOrder(code);
         };
 
+        // Slide Pembayaran & Status Live
         function renderLiveTrackedOrder(invoiceCode) {
             const card = document.getElementById('liveOrderStatusCard');
             const order = state.orders.find(o => o.invoice === invoiceCode);
@@ -773,21 +767,51 @@
             }
 
             const statusBadge = order.status === 'SUCCESS'
-                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold">✅ SUKSES</span>`
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold">✅ TRANSAKSI SUKSES</span>`
                 : order.status === 'REJECTED'
-                    ? `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-extrabold">❌ DITOLAK</span>`
-                    : `<span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-extrabold animate-pulse">⏳ MENUNGGU KONFIRMASI</span>`;
+                    ? `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-extrabold">❌ PESANAN DITOLAK</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-extrabold animate-pulse">⏳ MENUNGGU PEMBAYARAN & KONFIRMASI</span>`;
+
+            const payNumber = state.settings.payInfo || 'Hubungi Admin';
+            const showQris = order.paymentMethod === 'QRIS' && state.settings.qrisUrl;
 
             card.innerHTML = `
-                <div class="flex justify-between items-center pb-3 border-b border-slate-800">
-                    <span class="font-mono text-white font-bold">${order.invoice}</span>
+                <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b border-slate-800">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Kode Invoice</span>
+                        <span class="font-mono text-base text-white font-extrabold">${order.invoice}</span>
+                    </div>
                     ${statusBadge}
                 </div>
-                <div class="grid grid-cols-2 gap-2 text-xs">
+
+                ${order.status === 'PENDING' ? `
+                    <!-- BOX INSTRUKSI PEMBAYARAN SETELAH ORDER -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-950 to-indigo-950/40 border border-brand-500/30 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">Tujuan Transfer (${order.paymentMethod}):</span>
+                            <span class="text-xs font-extrabold text-emerald-400">${formatRp(order.price)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+                            <code class="text-xs sm:text-sm font-extrabold text-white tracking-wide break-all">${payNumber}</code>
+                            <button type="button" onclick="copyText('${payNumber.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Salin</button>
+                        </div>
+                        ${showQris ? `
+                            <div class="pt-2 text-center">
+                                <img src="${state.settings.qrisUrl}" alt="QRIS Pembayaran" class="w-48 h-48 mx-auto rounded-2xl border border-slate-700 object-contain bg-white p-2">
+                                <p class="text-[11px] text-slate-400 mt-1.5">Scan kode QRIS di atas sesuai nominal tagihan</p>
+                            </div>
+                        ` : ''}
+                        <p class="text-[11px] text-indigo-200/80 leading-relaxed">
+                            Silakan transfer tepat sesuai nominal di atas. Pesanan Anda sudah diteruskan ke Admin dan status di halaman ini akan otomatis berubah hijau setelah dikonfirmasi.
+                        </p>
+                    </div>
+                ` : ''}
+
+                <div class="grid grid-cols-2 gap-3 text-xs pt-1">
                     <div><span class="text-slate-400 block">Game</span><strong class="text-white">${order.game}</strong></div>
                     <div><span class="text-slate-400 block">Item</span><strong class="text-white">${order.packageName}</strong></div>
-                    <div><span class="text-slate-400 block">ID</span><strong class="text-white font-mono">${order.gameUserId} ${order.gameZoneId ? '('+order.gameZoneId+')':''}</strong></div>
-                    <div><span class="text-slate-400 block">Total</span><strong class="text-emerald-400">${formatRp(order.price)}</strong></div>
+                    <div><span class="text-slate-400 block">ID Akun</span><strong class="text-white font-mono">${order.gameUserId} ${order.gameZoneId ? '('+order.gameZoneId+')':''}</strong></div>
+                    <div><span class="text-slate-400 block">Total Bayar</span><strong class="text-emerald-400">${formatRp(order.price)}</strong></div>
                 </div>
             `;
         }
@@ -801,9 +825,9 @@
                 return;
             }
             container.innerHTML = matched.map(o => `
-                <div onclick="state.trackedInvoiceId='${o.invoice}'; renderLiveTrackedOrder('${o.invoice}')" class="py-2.5 flex justify-between items-center cursor-pointer text-xs">
-                    <div><span class="font-bold text-white">${o.game} - ${o.packageName}</span><div class="text-[10px] text-slate-400">${o.invoice}</div></div>
-                    <span class="font-bold text-brand-400">${o.status}</span>
+                <div onclick="state.trackedInvoiceId='${o.invoice}'; renderLiveTrackedOrder('${o.invoice}')" class="py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-800/40 px-2 rounded-xl text-xs">
+                    <div><span class="font-bold text-white">${o.game} - ${o.packageName}</span><div class="text-[10px] text-slate-400">${o.invoice} • ${formatRp(o.price)}</div></div>
+                    <span class="font-extrabold px-2 py-0.5 rounded text-[10px] ${o.status === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-400' : o.status === 'REJECTED' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}">${o.status}</span>
                 </div>
             `).join('');
         }
@@ -912,6 +936,7 @@
                 chatId: document.getElementById('cfgChatId').value.trim(),
                 storeName: document.getElementById('cfgStoreName').value.trim(),
                 payInfo: document.getElementById('cfgPayInfo').value.trim(),
+                qrisUrl: document.getElementById('cfgQrisUrl').value.trim(),
                 bannerUrl: document.getElementById('cfgBannerUrl').value.trim(),
                 waNumber: document.getElementById('cfgWaNumber').value.trim(),
                 tgUsername: document.getElementById('cfgTgUser').value.trim(),
