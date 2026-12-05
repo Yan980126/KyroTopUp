@@ -409,9 +409,9 @@
         let currentUser = null;
 
         const DEFAULT_PACKAGES = [
-            { id: 'def-1', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: '86 Diamonds', cost: 18500, price: 21000, active: true },
-            { id: 'def-2', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: '172 Diamonds', cost: 37000, price: 41500, active: true },
-            { id: 'def-3', game: 'Mobile Legends', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60', name: 'Weekly Diamond Pass', cost: 24000, price: 27500, active: true },
+            { id: 'def-1', game: 'Mobile Legends', imageUrl: 'https://i.postimg.cc/zDjChfF5/Cuplikan-layar-2026-12-05-195625.png', name: '86 Diamonds', cost: 18500, price: 21000, active: true },
+            { id: 'def-2', game: 'Mobile Legends', imageUrl: 'https://i.postimg.cc/zDjChfF5/Cuplikan-layar-2026-12-05-195625.png', name: '172 Diamonds', cost: 37000, price: 41500, active: true },
+            { id: 'def-3', game: 'Mobile Legends', imageUrl: 'https://i.postimg.cc/zDjChfF5/Cuplikan-layar-2026-12-05-195625.png', name: 'Weekly Diamond Pass', cost: 24000, price: 27500, active: true },
             { id: 'def-4', game: 'Free Fire', imageUrl: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=500&auto=format&fit=crop&q=60', name: '140 Diamonds', cost: 17500, price: 20000, active: true },
             { id: 'def-5', game: 'Free Fire', imageUrl: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=500&auto=format&fit=crop&q=60', name: '355 Diamonds', cost: 43000, price: 48000, active: true },
             { id: 'def-6', game: 'Roblox', imageUrl: 'https://images.unsplash.com/photo-1612287233002-b1d48d0cfa5c?w=500&auto=format&fit=crop&q=60', name: '400 Robux', cost: 58000, price: 65000, active: true },
@@ -593,7 +593,7 @@
             document.getElementById('activeGameTitle').textContent = gameName;
             
             const samplePkg = state.packages.find(p => p.game === gameName);
-            const gameImg = samplePkg?.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60';
+            const gameImg = samplePkg?.imageUrl || 'https://i.postimg.cc/zDjChfF5/Cuplikan-layar-2026-12-05-195625.png';
             document.getElementById('selectedGameIconContainer').innerHTML = `<img src="${gameImg}" class="w-full h-full object-cover">`;
 
             const serverWrapper = document.getElementById('serverInputWrapper');
