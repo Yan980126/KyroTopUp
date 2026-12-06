@@ -582,7 +582,7 @@
             document.getElementById('csMenuPopup').classList.toggle('hidden');
         };
 
-        // Render Katalog Game & Game Populer
+        // Render Katalog Game & Game Populer (Manual)
         function renderGameCatalog() {
             const gamesMap = {};
             state.packages.forEach(p => {
@@ -596,20 +596,38 @@
 
             const games = Object.values(gamesMap);
 
-            // 1. Render Bagian Game Populer (Ambil 4 game pertama sebagai contoh populer)
+            // ==========================================
+            // ATUR DAFTAR GAME POPULER MANUAL DI SINI
+            // ==========================================
+            // Ubah nama game di bawah sesuai keinginan Anda. 
+            // Jika game tidak ada di database/paket, otomatis disembunyikan.
+            const manualPopularNames = ['Mobile Legends', 'Free Fire', 'Roblox', 'PUBG Mobile'];
+
+            // Saring game populer yang benar-benar ada di database
+            const popularGames = manualPopularNames
+                .map(name => games.find(g => g.name.toLowerCase() === name.toLowerCase()))
+                .filter(Boolean); // Menghapus yang null/tidak ditemukan
+
             const popularGrid = document.getElementById('popularGameGrid');
-            const popularGames = games.slice(0, 4);
-            popularGrid.innerHTML = popularGames.map(game => `
-                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/80 rounded-2xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-md group flex flex-col relative">
-                    <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow">🔥 Populer</span>
-                    <div class="h-24 sm:h-28 w-full bg-slate-950 relative overflow-hidden">
-                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+            const popularSectionWrapper = popularGrid.closest('.space-y-3'); // Wadah bagian game populer
+
+            if (popularGames.length > 0) {
+                if (popularSectionWrapper) popularSectionWrapper.classList.remove('hidden');
+                popularGrid.innerHTML = popularGames.map(game => `
+                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/80 rounded-2xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-md group flex flex-col relative">
+                        <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow">🔥 Populer</span>
+                        <div class="h-24 sm:h-28 w-full bg-slate-950 relative overflow-hidden">
+                            <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="p-2.5 text-center">
+                            <h4 class="font-extrabold text-xs text-white truncate w-full">${game.name}</h4>
+                        </div>
                     </div>
-                    <div class="p-2.5 text-center">
-                        <h4 class="font-extrabold text-xs text-white truncate w-full">${game.name}</h4>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
+            } else {
+                // Jika tidak ada satu pun game populer yang cocok/ada, sembunyikan seluruh bagian game populer
+                if (popularSectionWrapper) popularSectionWrapper.classList.add('hidden');
+            }
 
             // 2. Render Semua Katalog Game
             const grid = document.getElementById('gameCatalogGrid');
