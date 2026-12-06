@@ -629,22 +629,7 @@
                 if (popularSectionWrapper) popularSectionWrapper.classList.add('hidden');
             }
 
-            // 2. Render Semua Katalog Game
-            const grid = document.getElementById('gameCatalogGrid');
-            grid.innerHTML = games.map(game => `
-                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
-                    <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
-                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
-                    </div>
-                    <div class="p-3.5 flex flex-col items-center text-center">
-                        <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
-                        <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
+        
             // 1. Render Bagian Game Populer (Ambil 4 game pertama sebagai contoh populer)
             const popularGrid = document.getElementById('popularGameGrid');
             const popularGames = games.slice(0, 4);
