@@ -582,7 +582,7 @@
             document.getElementById('csMenuPopup').classList.toggle('hidden');
         };
 
-        // Render Katalog Game & Game Populer
+        // Render Katalog Game & Game Populer (Manual)
         function renderGameCatalog() {
             const gamesMap = {};
             state.packages.forEach(p => {
@@ -595,6 +595,55 @@
             });
 
             const games = Object.values(gamesMap);
+
+            // ==========================================
+            // ATUR DAFTAR GAME POPULER MANUAL DI SINI
+            // ==========================================
+            // Ubah nama game di bawah sesuai keinginan Anda. 
+            // Jika game tidak ada di database/paket, otomatis disembunyikan.
+            const manualPopularNames = [];
+
+            // Saring game populer yang benar-benar ada di database
+            const popularGames = manualPopularNames
+                .map(name => games.find(g => g.name.toLowerCase() === name.toLowerCase()))
+                .filter(Boolean); // Menghapus yang null/tidak ditemukan
+
+            const popularGrid = document.getElementById('popularGameGrid');
+            const popularSectionWrapper = popularGrid.closest('.space-y-3'); // Wadah bagian game populer
+
+            if (popularGames.length > 0) {
+                if (popularSectionWrapper) popularSectionWrapper.classList.remove('hidden');
+                popularGrid.innerHTML = popularGames.map(game => `
+                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/80 rounded-2xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-md group flex flex-col relative">
+                        <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow">🔥 Populer</span>
+                        <div class="h-24 sm:h-28 w-full bg-slate-950 relative overflow-hidden">
+                            <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="p-2.5 text-center">
+                            <h4 class="font-extrabold text-xs text-white truncate w-full">${game.name}</h4>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                // Jika tidak ada satu pun game populer yang cocok/ada, sembunyikan seluruh bagian game populer
+                if (popularSectionWrapper) popularSectionWrapper.classList.add('hidden');
+            }
+
+            // 2. Render Semua Katalog Game
+            const grid = document.getElementById('gameCatalogGrid');
+            grid.innerHTML = games.map(game => `
+                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
+                    <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
+                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-3.5 flex flex-col items-center text-center">
+                        <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
+                        <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
+                    </div>
+                </div>
+            `).join('');
+        }
 
             // 1. Render Bagian Game Populer (Ambil 4 game pertama sebagai contoh populer)
             const popularGrid = document.getElementById('popularGameGrid');
@@ -737,8 +786,14 @@
             for (let i = 0; i < 3; i++) {
                 uniquePrefix += chars.charAt(Math.floor(Math.random() * chars.length));
             }
-            const orderNumber = String(state.orders.length + 1).padStart(3, '0');
-            const invoiceCode = `INV-${uniquePrefix}${orderNumber}`;
+            // 1. Buat 3 kode unik acak (huruf & angka, misal: K8A)
+const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            
+// 2. Hitung urutan pelanggan berdasarkan total order di database + 1, lalu format jadi 3 digit (001, 002, dst)
+const orderNumber = String(state.orders.length + 1).padStart(3, '0');
+
+// 3. Gabungkan menjadi format akhir: INV-[3 KODE UNIK][3 DIGIT URUTAN]
+const invoiceCode = `INV-KYR0${orderNumber}`;
 
             const orderData = {
                 invoice: invoiceCode,
