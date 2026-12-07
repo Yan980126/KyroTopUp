@@ -106,22 +106,22 @@
                 <i data-lucide="sparkles" class="w-28 h-28 text-white/10 absolute -right-4 -bottom-4"></i>
             </div>
 
-            <!-- BAGIAN GAME POPULER -->
+            <!-- BAGIAN GAME POPULER (BARIS MEMANJANG) -->
             <div class="space-y-3">
                 <div class="flex items-center justify-between px-1">
                     <h3 class="font-extrabold text-sm text-white flex items-center gap-1.5">
                         <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i> Game Populer
                     </h3>
                 </div>
-                <div id="popularGameGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div id="popularGameGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <!-- Diisi via JS -->
                 </div>
             </div>
 
-            <!-- DAFTAR SEMUA GAME -->
+            <!-- DAFTAR SEMUA GAME (GAMBAR FLEKSIBEL) -->
             <div class="space-y-3">
                 <h3 class="font-extrabold text-sm text-white px-1">🎮 Semua Katalog Game</h3>
-                <div id="gameCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div id="gameCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                     <!-- Diisi via JS -->
                 </div>
             </div>
@@ -314,6 +314,20 @@
                         <label class="block text-xs font-semibold text-slate-400 mb-1">URL Banner Promosi Dashboard (Kosongkan jika ingin default)</label>
                         <input type="url" id="cfgBannerUrl" placeholder="https://... (Link gambar banner)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     </div>
+                    
+                    <h4 class="text-xs font-extrabold text-brand-400">🖼️ Pengaturan Gambar Game (Katalog & Dashboard)</h4>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                        <p class="text-[11px] text-slate-400">
+                            Masukkan Nama Game yang ada di toko Anda, lalu tautkan Link Gambar/Logo barunya.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="cfgGameNameTarget" placeholder="Nama Game (cth: Mobile Legends)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                            <input type="url" id="cfgGameImageUrlNew" placeholder="https://... (Link Gambar Baru)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                        </div>
+                        <button type="button" onclick="saveGameImageMapping()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all">
+                            Perbarui Gambar Game Ini
+                        </button>
+                    </div>
 
                     <h4 class="text-xs font-extrabold text-brand-400 pt-2 border-t border-slate-800">3. Kontak Customer Service (CS)</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -449,28 +463,29 @@
         ];
 
         const state = {
-            packages: [],
-            orders: [],
-            selectedGame: '',
-            selectedPackage: null,
-            selectedPayment: 'QRIS',
-            packageFilter: 'all', // 'all' atau 'special'
-            trackedInvoiceId: null,
-            isAdminUnlocked: false,
-            settings: {
-                botToken: '9228840204:AAH81ouuR3ozzjwuh8JKDo8_2EcHMPTWg3A',
-                chatId: '9228840204',
-                storeName: 'KyroTopUp',
-                payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro)',
-                qrisUrl: '',
-                bannerUrl: '',
-                waNumber: '6289517154561',
-                tgUsername: 'kyrotopup',
-                igUsername: 'kyrotopup',
-                adminPin: '123456'
-            }
-        };
-
+         packages: [],
+         orders: [],
+         selectedGame: '',
+         selectedPackage: null,
+         selectedPayment: 'QRIS',
+         packageFilter: 'all',
+         trackedInvoiceId: null,
+         isAdminUnlocked: false,
+         settings: {
+             botToken: '9228840204:AAH81ouuR3ozzjwuh8JKDo8_2EcHMPTWg3A',
+             chatId: '9228840204',
+             storeName: 'KyroTopUp',
+             payInfo: 'DANA / GoPay / SeaBank: 0895-1715-4561 (a.n Kyro)',
+             qrisUrl: '',
+             bannerUrl: '',
+             waNumber: '6289517154561',
+             tgUsername: 'kyrotopup',
+             igUsername: 'kyrotopup',
+             adminPin: '123456',
+             gameImages: {} // <-- TAMBAHKAN INI UNTUK MENYIMPAN MAP GAMBAR GAME
+         }
+     };
+        
         lucide.createIcons();
 
         function formatRp(num) {
@@ -582,69 +597,78 @@
             document.getElementById('csMenuPopup').classList.toggle('hidden');
         };
 
-        // Render Katalog Game & Game Populer (Manual)
+       // Render Katalog Game & Game Populer
         function renderGameCatalog() {
             const gamesMap = {};
             state.packages.forEach(p => {
-                if (!gamesMap[p.game]) {
-                    gamesMap[p.game] = {
-                        name: p.game,
-                        image: p.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60'
-                    };
-                }
-            });
+             if (!gamesMap[p.game]) {
+                 // Cek apakah admin sudah mengatur gambar khusus untuk game ini
+                 const customImg = state.settings.gameImages && state.settings.gameImages[p.game];
+                 gamesMap[p.game] = {
+                     name: p.game,
+                     image: customImg || p.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60'
+                 };
+             }
+         });
 
             const games = Object.values(gamesMap);
 
             // ==========================================
             // ATUR DAFTAR GAME POPULER MANUAL DI SINI
             // ==========================================
-            // Ubah nama game di bawah sesuai keinginan Anda. 
-            // Jika game tidak ada di database/paket, otomatis disembunyikan.
-            const manualPopularNames = [];
+            const manualPopularNames = ['Mobile Legends', 'Free Fire', 'Roblox', 'PUBG Mobile'];
 
-            // Saring game populer yang benar-benar ada di database
             const popularGames = manualPopularNames
                 .map(name => games.find(g => g.name.toLowerCase() === name.toLowerCase()))
-                .filter(Boolean); // Menghapus yang null/tidak ditemukan
+                .filter(Boolean);
 
             const popularGrid = document.getElementById('popularGameGrid');
-            const popularSectionWrapper = popularGrid.closest('.space-y-3'); // Wadah bagian game populer
+            const popularSectionWrapper = popularGrid.closest('.space-y-3');
 
+            // 1. RENDER GAME POPULER (BARIS MEMANJANG: FOTO KIRI, NAMA KANAN)
             if (popularGames.length > 0) {
                 if (popularSectionWrapper) popularSectionWrapper.classList.remove('hidden');
                 popularGrid.innerHTML = popularGames.map(game => `
-                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/80 rounded-2xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-md group flex flex-col relative">
-                        <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow">🔥 Populer</span>
-                        <div class="h-24 sm:h-28 w-full bg-slate-950 relative overflow-hidden">
+                    <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/80 rounded-2xl p-2.5 cursor-pointer transition-all hover:bg-slate-800/70 shadow-md group flex items-center gap-3.5">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-950 overflow-hidden shrink-0 border border-slate-800/80">
                             <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
                         </div>
-                        <div class="p-2.5 text-center">
-                            <h4 class="font-extrabold text-xs text-white truncate w-full">${game.name}</h4>
+                        <div class="flex-1 min-w-0">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 font-bold text-[10px] mb-1">
+                                🔥 Populer
+                            </span>
+                            <h4 class="font-extrabold text-sm text-white group-hover:text-amber-400 transition-colors truncate">${game.name}</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Top Up Instan 24 Jam</p>
+                        </div>
+                        <div class="pr-2 text-slate-500 group-hover:text-amber-400 transition-colors">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </div>
                     </div>
                 `).join('');
             } else {
-                // Jika tidak ada satu pun game populer yang cocok/ada, sembunyikan seluruh bagian game populer
                 if (popularSectionWrapper) popularSectionWrapper.classList.add('hidden');
             }
 
-            // 2. Render Semua Katalog Game
+            // 2. RENDER SEMUA KATALOG GAME (GAMBAR FLEKSIBEL & JELAS)
             const grid = document.getElementById('gameCatalogGrid');
             grid.innerHTML = games.map(game => `
-                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:scale-[1.02] shadow-lg group flex flex-col">
-                    <div class="h-28 sm:h-32 w-full bg-slate-950 relative overflow-hidden">
-                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                <div onclick="openGameDetail('${game.name}')" class="bg-slate-900 border border-slate-800 hover:border-brand-500 rounded-3xl overflow-hidden cursor-pointer transition-all hover:-translate-y-1 shadow-lg group flex flex-col">
+                    <div class="w-full aspect-[4/3] bg-slate-950/90 relative overflow-hidden flex items-center justify-center p-1.5">
+                        <img src="${game.image}" alt="${game.name}" class="w-full h-full object-contain rounded-2xl group-hover:scale-105 transition-transform duration-300">
                     </div>
-                    <div class="p-3.5 flex flex-col items-center text-center">
-                        <h4 class="font-extrabold text-xs text-white group-hover:text-brand-400 transition-colors truncate w-full">${game.name}</h4>
-                        <span class="text-[10px] text-emerald-400 mt-0.5">⚡ Instan 24 Jam</span>
+                    <div class="p-3.5 pt-2 flex flex-col items-center text-center border-t border-slate-800/60 bg-slate-900">
+                        <h4 class="font-extrabold text-xs sm:text-sm text-white group-hover:text-brand-400 transition-colors line-clamp-1 w-full">${game.name}</h4>
+                        <span class="text-[10px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Otomatis
+                        </span>
                     </div>
                 </div>
             `).join('');
+
+            lucide.createIcons();
         }
 
+       // Membuka Halaman Detail / Form Pemesanan Game
         window.openGameDetail = function(gameName) {
             state.selectedGame = gameName;
             state.selectedPackage = null;
@@ -652,10 +676,14 @@
             
             document.getElementById('activeGameTitle').textContent = gameName;
             
+            // Mengambil gambar game dari state yang tersimpan atau menggunakan default
+            const customImg = state.settings.gameImages && state.settings.gameImages[gameName];
             const samplePkg = state.packages.find(p => p.game === gameName);
-            const gameImg = samplePkg?.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60';
+            const gameImg = customImg || samplePkg?.imageUrl || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60';
+            
             document.getElementById('selectedGameIconContainer').innerHTML = `<img src="${gameImg}" class="w-full h-full object-cover">`;
 
+            // Pengaturan fleksibel untuk Zone/Server ID (Contoh: Mobile Legends wajib ada zone ID)
             const serverWrapper = document.getElementById('serverInputWrapper');
             const lowerGame = gameName.toLowerCase();
             if (lowerGame.includes('mobile legends') || lowerGame.includes('mlbb')) {
@@ -670,6 +698,7 @@
             switchView('game-detail');
         };
 
+        // Filter Kategori Paket (Semua / Paket Spesial)
         window.filterPackageCategory = function(cat) {
             state.packageFilter = cat;
             document.getElementById('catBtn-all').className = cat === 'all' ? 'px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 text-xs font-bold';
@@ -677,6 +706,7 @@
             renderGamePackages();
         };
 
+        // Render Daftar Paket Item Game yang Dipilih
         function renderGamePackages() {
             let filteredPkgs = state.packages.filter(p => p.game === state.selectedGame);
             if (state.packageFilter === 'special') {
@@ -977,6 +1007,35 @@
             e.target.reset();
         });
 
+        window.saveGameImageMapping = async function() {
+         const gameName = document.getElementById('cfgGameNameTarget').value.trim();
+         const imageUrl = document.getElementById('cfgGameImageUrlNew').value.trim();
+
+         if (!gameName || !imageUrl) {
+             showToast('Nama game dan URL gambar wajib diisi!', 'error');
+             return;
+         }
+
+         // Simpan ke dalam obyek gameImages state settings
+         if (!state.settings.gameImages) {
+             state.settings.gameImages = {};
+         }
+         state.settings.gameImages[gameName] = imageUrl;
+
+         try {
+             await setDoc(doc(db, 'stores', storeAppId, 'config', 'main'), {
+                 gameImages: state.settings.gameImages
+             }, { merge: true });
+
+             showToast(`Gambar untuk game "${gameName}" berhasil diperbarui!`);
+             document.getElementById('cfgGameNameTarget').value = '';
+             document.getElementById('cfgGameImageUrlNew').value = '';
+             renderGameCatalog();
+         } catch (err) {
+             showToast('Gagal menyimpan gambar: ' + err.message, 'error');
+         }
+     };
+        
         function renderAdminPackages() {
             document.getElementById('adminPackagesList').innerHTML = state.packages.map(p => `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex justify-between items-center text-xs">
