@@ -74,7 +74,7 @@
                     <h1 id="storeBrandTitle" class="font-extrabold text-base tracking-tight text-white">Kyro TopUp</h1>
                     <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Proses Otomatis via Bot
+                        Proses Kilat
                     </p>
                 </div>
             </div>
@@ -781,12 +781,9 @@
 
             // Format Invoice: INV-[3 Huruf/Angka Acak][3 Digit Urutan Pelanggan]
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let uniquePrefix = '';
-            for (let i = 0; i < 3; i++) {
-                uniquePrefix += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
+            
             const orderNumber = String(state.orders.length + 1).padStart(3, '0');
-            const invoiceCode = `INV-${uniquePrefix}${orderNumber}`;
+            const invoiceCode = `INV-KYR0${orderNumber}`;
 
             const orderData = {
                 invoice: invoiceCode,
